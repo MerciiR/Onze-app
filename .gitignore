@@ -1,0 +1,9 @@
+# video's niet in git (te groot)
+shorts/uit/
+shorts/input/*
+!shorts/input/.gitkeep
+*.mp4
+*.mov
+*.mkv
+*.wav
+__pycache__/
