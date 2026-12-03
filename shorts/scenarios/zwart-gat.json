@@ -1,0 +1,25 @@
+{
+  "titel": "Wat als je in een zwart gat valt?",
+  "slotregel": "Zwart gat van 10 zonsmassa's · horizon op 30 km",
+  "achtergrond": "zwartgat",
+  "duur": 31,
+  "titel_tot": 2.8,
+  "eindkaart_van": 27,
+  "nabijheid": [[0, 0], [3, 0.02], [14, 0.432], [25, 1], [31, 1]],
+  "schudden": [[0, 0], [15, 0], [22, 2], [26, 9], [26.9, 0], [31, 0]],
+  "zinnen": [
+    {"van": 3.2,  "tot": 6.2,  "tekst": "Een zwart gat, tien keer zo zwaar als de zon."},
+    {"van": 6.6,  "tot": 9.6,  "tekst": "Van hieruit lijkt het rustig."},
+    {"van": 10.0, "tot": 13.6, "tekst": "Maar je valt al met duizenden\\Nkilometers per seconde."},
+    {"van": 14.2, "tot": 17.2, "tekst": "Je voeten worden harder\\Naangetrokken dan je hoofd."},
+    {"van": 17.6, "tot": 20.4, "tekst": "Je wordt uitgerekt."},
+    {"van": 20.8, "tot": 23.8, "tekst": "Wetenschappers noemen dit\\Nspaghettificatie."},
+    {"van": 24.2, "tot": 26.6, "tekst": "Niemand ziet je ooit nog terug."}
+  ],
+  "tellers": [
+    {"van": 3.0, "tot": 14.0, "label": "Afstand", "sub": "tot de waarnemingshorizon",
+     "waarden": [[3, 100000], [14, 3000]], "log": true, "eenheid": " km", "y": 1020},
+    {"van": 14.0, "tot": 26.8, "label": "Rekkracht", "sub": "verschil tussen hoofd en voeten",
+     "waarden": [[14, 18], [25, 18000000], [26.8, 18000000]], "log": true, "eenheid": " g", "y": 1020}
+  ]
+}

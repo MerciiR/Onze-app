@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6f5e">
+  <meta name="description" content="Onze — boodschappen, taken en kosten samen regelen.">
+  <title>Onze</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="title">Onze</h1>
+    <button class="icon-btn" id="settings-btn" aria-label="Instellingen">⚙︎</button>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Hoofdmenu">
+    <button data-tab="home" class="tab active"><span aria-hidden="true">🏠</span>Thuis</button>
+    <button data-tab="shop" class="tab"><span aria-hidden="true">🛒</span>Boodschappen</button>
+    <button data-tab="tasks" class="tab"><span aria-hidden="true">✅</span>Taken</button>
+    <button data-tab="costs" class="tab"><span aria-hidden="true">💶</span>Kosten</button>
+  </nav>
+
+  <dialog id="dialog"><form method="dialog" id="dialog-form"></form></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
