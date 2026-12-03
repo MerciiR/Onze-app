@@ -351,12 +351,12 @@ def maak(video, van=None, tot=None, titel='', layout='blur', facecam=None, stilt
     return uit
 
 
-def luidheid_filter(path, doel=-14.0, piek=-1.5, lra=11):
+def luidheid_filter(path, doel=-14.0, piek=-1.5, lra=11, compressor=True):
     """Twee-pass loudnorm: eerst meten, dan precies corrigeren.
     In één pass schiet loudnorm bij korte clips er een paar dB naast (gemeten: -16 i.p.v. -14)."""
     # Lichte compressor eerst: spraak klinkt voller en pieken (schreeuwen) houden het niveau niet meer omlaag.
     comp = 'acompressor=threshold=-20dB:ratio=3:attack=5:release=150:makeup=2'
-    basis = f'{comp},loudnorm=I={doel}:TP={piek}:LRA={lra}'
+    basis = (comp + ',' if compressor else '') + f'loudnorm=I={doel}:TP={piek}:LRA={lra}'
     r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-vn',
                         '-af', basis + ':print_format=json', '-f', 'null', '-'], capture_output=True, text=True)
     m = re.search(r'\{[^{}]*"input_i"[^{}]*\}', r.stderr)

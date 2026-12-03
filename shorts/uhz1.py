@@ -636,6 +636,7 @@ def maak_ass(film, pad):
 # ---------------- geluid ----------------
 
 def geluid(film, stem_wav, pad):
+    ruw = Path(pad).with_name('mix-ruw.wav')
     d = film.totaal
     e14 = film.T[14][1]
     eind = film.eind
@@ -653,8 +654,12 @@ def geluid(film, stem_wav, pad):
         f"[1]lowpass=f=140,volume='0.04+0.8*pow(min(t/{e14},1),4)*lt(t,{e14 + 1})':eval=frame[r];"
         f"[0][r]amix=inputs=2:normalize=0,aecho=0.8:0.6:140|300:0.3|0.18,volume=0.45[muz];"
         f"[2]aresample=48000,highpass=f=70,acompressor=threshold=0.1:ratio=3,aecho=0.8:0.4:40:0.08,volume=1.6[stem];"
-        f"[muz][stem]amix=inputs=2:normalize=0,afade=t=in:d=1,afade=t=out:st={d - 1.2}:d=1.2,loudnorm=I=-14:TP=-1.5",
-        '-ac', '2', '-t', str(d), str(pad)], check=True)
+        f"[muz][stem]amix=inputs=2:normalize=0,afade=t=in:d=1,afade=t=out:st={d - 1.2}:d=1.2",
+        '-ac', '2', '-t', str(d), str(ruw)], check=True)
+    # Twee-pass normaliseren naar -14 LUFS (in één pass kwam dit uit op -15)
+    from shorts import luidheid_filter
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(ruw),
+                    '-af', luidheid_filter(ruw, compressor=False), '-ar', '48000', str(pad)], check=True)
 
 
 # ---------------- render ----------------
