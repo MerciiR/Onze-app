@@ -33,3 +33,13 @@ Resultaten komen in `shorts/uit/`. Naast elke video staat een `.txt` met de uitg
 **Facecam-positie** voor de `stream`-layout: `x,y,breedte,hoogte` in pixels van de originele opname. Bijvoorbeeld `0,0,480,270` als de cam linksboven zit in een 1920×1080-stream.
 
 Tip: emoji's in de titel zet je beter in de YouTube-titel zelf. In beeld worden ze weggelaten.
+
+## "Wat als…?"-video's
+
+Informatieve video's met een live teller, filmische zinnen in beeld, sfeergeluid en een titel- en eindkaart. Je schrijft een scenario in JSON (zie `scenarios/zwart-gat.json`) en draait:
+
+```bash
+python3 shorts/watals.py shorts/scenarios/zwart-gat.json
+```
+
+Als achtergrond kan een ingebouwde simulatie dienen (`"achtergrond": "zwartgat"`) of je eigen video (`"achtergrond": "input/beelden.mp4"`), bijvoorbeeld gameplay of AI-gegenereerde beelden.
