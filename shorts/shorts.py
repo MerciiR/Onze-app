@@ -296,7 +296,14 @@ def maak(video, van=None, tot=None, titel='', layout='blur', facecam=None, stilt
         print('! Let op: Shorts mogen maximaal 3 minuten zijn; beter onder de 60 seconden.')
 
     UIT.mkdir(exist_ok=True)
-    uit = Path(uit) if uit else UIT / f'{slug(titel or video.stem)}-{int(van)}.mp4'
+    if uit:
+        uit = Path(uit)
+        if uit.parent == Path('.'):  # alleen een naam opgegeven: ook in shorts/uit/ zetten
+            uit = UIT / uit
+        if uit.suffix.lower() != '.mp4':
+            uit = uit.with_suffix(uit.suffix + '.mp4') if uit.suffix else uit.with_suffix('.mp4')
+    else:
+        uit = UIT / f'{slug(titel or video.stem)}-{int(van)}.mp4'
     print(f'▶ {video.name} {hms(van)}–{hms(tot)} → {uit.name}')
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -331,7 +338,7 @@ def maak(video, van=None, tot=None, titel='', layout='blur', facecam=None, stilt
         fc = layout_filter(layout, wh, facecam) + f';[v]ass={ass}[out]'
         cmd = ['ffmpeg', '-y', '-i', str(bron), '-filter_complex', fc, '-map', '[out]']
         if has_audio:
-            cmd += ['-map', '0:a', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000']
+            cmd += ['-map', '0:a', '-af', luidheid_filter(bron), '-c:a', 'aac', '-b:a', '192k', '-ar', '48000']
         cmd += ['-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
                 '-r', str(FPS), '-movflags', '+faststart', str(uit)]
         run(cmd)
@@ -342,6 +349,24 @@ def maak(video, van=None, tot=None, titel='', layout='blur', facecam=None, stilt
     eind_dur, _, _ = probe(uit)
     print(f'  ✓ klaar: {uit} ({eind_dur:.1f}s)')
     return uit
+
+
+def luidheid_filter(path, doel=-14.0, piek=-1.5, lra=11):
+    """Twee-pass loudnorm: eerst meten, dan precies corrigeren.
+    In één pass schiet loudnorm bij korte clips er een paar dB naast (gemeten: -16 i.p.v. -14)."""
+    # Lichte compressor eerst: spraak klinkt voller en pieken (schreeuwen) houden het niveau niet meer omlaag.
+    comp = 'acompressor=threshold=-20dB:ratio=3:attack=5:release=150:makeup=2'
+    basis = f'{comp},loudnorm=I={doel}:TP={piek}:LRA={lra}'
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-vn',
+                        '-af', basis + ':print_format=json', '-f', 'null', '-'], capture_output=True, text=True)
+    m = re.search(r'\{[^{}]*"input_i"[^{}]*\}', r.stderr)
+    if not m:
+        return basis  # meten mislukt: val terug op één pass
+    g = json.loads(m.group(0))
+    if any(g.get(k) in (None, '-inf', 'inf') for k in ('input_i', 'input_tp', 'input_lra', 'input_thresh')):
+        return basis  # (bijna) stil fragment
+    return (basis + f":measured_I={g['input_i']}:measured_TP={g['input_tp']}:measured_LRA={g['input_lra']}"
+            f":measured_thresh={g['input_thresh']}:offset={g['target_offset']}:linear=true")
 
 
 def facecam_arg(s):
@@ -358,6 +383,15 @@ def cmd_maak(a):
          not a.geen_ondertitels, a.taal, a.uit, a.titel_duur)
 
 
+def zoek_video(naam, csv_pad):
+    """Pad uit een CSV: zoals opgegeven, of naast de CSV, of in de map shorts/."""
+    p = Path(naam)
+    for kandidaat in (p, Path(csv_pad).parent / p, Path(__file__).parent / p):
+        if kandidaat.exists():
+            return kandidaat
+    sys.exit(f'Video niet gevonden: {naam}\n  (gezocht vanaf hier, naast {csv_pad} en in {Path(__file__).parent})')
+
+
 def cmd_batch(a):
     with open(a.csv, newline='', encoding='utf-8') as f:
         rijen = [r for r in csv.DictReader(f) if (r.get('video') or '').strip()]
@@ -366,7 +400,7 @@ def cmd_batch(a):
     for i, r in enumerate(rijen, 1):
         print(f'[{i}/{len(rijen)}]', end=' ')
         klaar.append(maak(
-            r['video'].strip(), r.get('van'), r.get('tot'), (r.get('titel') or '').strip(),
+            zoek_video(r['video'].strip(), a.csv), r.get('van'), r.get('tot'), (r.get('titel') or '').strip(),
             (r.get('layout') or 'blur').strip(), facecam_arg(r.get('facecam') or ''),
             (r.get('stiltes') or 'weg').strip() != 'laten',
             (r.get('ondertitels') or 'ja').strip() != 'nee', a.taal))

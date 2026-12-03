@@ -11,7 +11,7 @@ Van lange stream naar kant-en-klare YouTube Short, in één commando.
   - `midden`: uitsnede uit het midden (praatvideo's)
 - Zet grote ondertitels in beeld die woord voor woord oplichten (automatisch herkend, Nederlands of Engels)
 - Zet een hook-titel bovenin
-- Brengt het geluid op YouTube-niveau (-14 LUFS)
+- Brengt het geluid op YouTube-niveau (-14 LUFS, met lichte compressor zodat spraak vol klinkt)
 
 ## Gebruik
 
@@ -24,11 +24,12 @@ python3 shorts/shorts.py momenten shorts/input/stream-01.mp4
 # 2. Eén Short maken
 python3 shorts/shorts.py maak shorts/input/stream-01.mp4 --van 12:30 --tot 13:05 --titel "Dit had niemand verwacht"
 
-# 3. Veel Shorts tegelijk (zie clips-voorbeeld.csv)
+# 3. Veel Shorts tegelijk (zie clips-voorbeeld.csv).
+#    Videopaden in de CSV mogen relatief zijn aan waar je staat, aan de CSV, of aan de map shorts/.
 python3 shorts/shorts.py batch shorts/clips-voorbeeld.csv
 ```
 
-Resultaten komen in `shorts/uit/`. Naast elke video staat een `.txt` met de uitgeschreven tekst, handig voor titel en beschrijving.
+Resultaten komen in `shorts/uit/` (ook als je met `--uit naam` een eigen naam kiest). Naast elke video staat een `.txt` met de uitgeschreven tekst, handig voor titel en beschrijving.
 
 **Facecam-positie** voor de `stream`-layout: `x,y,breedte,hoogte` in pixels van de originele opname. Bijvoorbeeld `0,0,480,270` als de cam linksboven zit in een 1920×1080-stream.
 
