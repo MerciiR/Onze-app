@@ -7,3 +7,4 @@ shorts/input/*
 *.mkv
 *.wav
 __pycache__/
+shorts/modellen/
