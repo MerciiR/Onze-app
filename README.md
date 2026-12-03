@@ -39,3 +39,7 @@ npm run typecheck
 ```
 
 De logica voor datums en reeksen staat in `src/dates.ts` en heeft eigen tests. De opslag staat in `src/storage.ts` en de UI in `App.tsx`.
+
+## Webversie
+
+`web/index.html` is een losse webversie van dezelfde app (één bestand, geen build). Die is als pagina op claude.ai gezet, zodat je de app meteen op je telefoon in de browser kunt gebruiken.
