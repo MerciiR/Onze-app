@@ -947,7 +947,7 @@ class Film:
                 y = 122 + k * 70
                 ctx.save()
                 ctx.translate(48, y)
-                ctx.scale(f, f)
+                ctx.scale(max(f, 0.01), max(f, 0.01))
                 ellipse(ctx, 0, 0, 20, 20)
                 ctx.set_source_rgba(*hexc('#2ec27e', a))
                 ctx.fill()
@@ -969,7 +969,7 @@ class Film:
                 ctx.save()
                 ctx.translate(W / 2, 760)
                 ctx.rotate(-0.06 + 0.03 * math.sin(t * 5))
-                ctx.scale(sch, sch)
+                ctx.scale(max(sch, 0.01), max(sch, 0.01))
                 ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
                 ctx.set_font_size(92)
                 w = ctx.text_extents(naam)[2]
@@ -987,7 +987,7 @@ class Film:
             f = back_out((t - self.slot_tijd) / 0.5)
             ctx.save()
             ctx.translate(W / 2, 640)
-            ctx.scale(f, f)
+            ctx.scale(max(f, 0.01), max(f, 0.01))
             tekst(ctx, 'NO BRAIN.', 0, -60, 110, vul=(1, 1, 1, 1), rand=(0.1, 0.06, 0.2, 1), rw=16)
             tekst(ctx, 'NO WORRIES.', 0, 70, 110, vul=(1, 0.86, 0.2, 1), rand=(0.1, 0.06, 0.2, 1), rw=16)
             ctx.restore()
@@ -1189,7 +1189,8 @@ def main():
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         n = int(totaal * FPS)
         print(f'Renderen: {n} beelden...')
-        with Pool(4, initializer=_init, initargs=(tijden, totaal)) as pool:
+        import multiprocessing as mp
+        with mp.get_context("spawn").Pool(4, initializer=_init, initargs=(tijden, totaal)) as pool:
             for k, buf in enumerate(pool.imap(_render, range(n), chunksize=6)):
                 proc.stdin.write(buf)
                 if k % (FPS * 10) == 0:
