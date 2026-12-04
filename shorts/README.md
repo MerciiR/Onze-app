@@ -67,4 +67,4 @@ python3 shorts/petryk/petryk.py --stills      # snelle controle: één beeld per
 python3 shorts/petryk/petryk.py               # volledige video
 ```
 
-Je hebt Node.js nodig. Op je eigen computer installeer je in `shorts/petryk` ook de browser-aansturing: `npm install playwright` en daarna `npx playwright install chromium`. De tekst staat in `REGELS` bovenin `petryk.py`. Pas die aan, dan schuift de hele timing mee.
+Je hebt Node.js nodig. Op je eigen computer installeer je in `shorts/petryk` ook de browser-aansturing: `npm install playwright` en daarna `npx playwright install chromium`. Met `--roep shorts/input/petryk-roep.wav` gebruik je je eigen "Petryk!"-opname in plaats van de fluisterende verteller. Die opname gaat niet mee in git. De tekst staat in `REGELS` bovenin `petryk.py`. Pas die aan, dan schuift de hele timing mee.

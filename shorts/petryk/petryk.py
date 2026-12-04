@@ -51,7 +51,18 @@ EIND_KAART = 4.0   # seconden eindkaart
 NA_ETEN = 3.2      # knabbelen na de laatste zin, voor de eindkaart
 
 
-def maak_stem(tmp, stem_naam):
+def laad_roep(pad):
+    """Eigen 'Petryk!'-opname (wav), mono 48 kHz."""
+    import soundfile as sf
+    x, sr = sf.read(pad, dtype='float32')
+    if x.ndim > 1:
+        x = x.mean(1)
+    if sr != SR:
+        x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x).astype(np.float32)
+    return x
+
+
+def maak_stem(tmp, stem_naam, roep=None):
     import soundfile as sf
     from stem import spreek
     stukken, tijden, t = [], [], 0.5
@@ -63,8 +74,14 @@ def maak_stem(tmp, stem_naam):
         s = np.interp(np.arange(0, len(s), sr / SR), np.arange(len(s)), s).astype(np.float32)  # → 48 kHz
         if scene == 'roep':
             s *= 0.55
-        tijden.append((t, t + len(s) / SR))
-        stukken.append((t, s))
+        tijden.append((t, t + len(s) / SR))   # timing blijft die van de stem, ook met eigen opname
+        if scene == 'roep' and roep is not None:
+            doel = np.sqrt(np.mean(s ** 2)) / 0.55   # zo hard als de verteller
+            r = roep * (doel / (np.sqrt(np.mean(roep[np.abs(roep) > 0.02] ** 2)) + 1e-9))
+            stukken.append((t, r))
+            stukken.append((t + len(s) / SR + 0.25, r))   # en nog een keer, zoals in de meme
+        else:
+            stukken.append((t, s))
         t += len(s) / SR + 0.35
     eind = tijden[-1][1] + NA_ETEN
     totaal = eind + EIND_KAART
@@ -184,7 +201,7 @@ def nootfreq(n):
     return 440.0 * 2 ** ((n - 69) / 12)
 
 
-def maak_geluid(tl, stem_wav, pad):
+def maak_geluid(tl, stem_wav, pad, roep=None):
     import soundfile as sf
     S, totaal = tl['scenes'], tl['totaal']
     n = int(totaal * SR) + SR
@@ -259,6 +276,10 @@ def maak_geluid(tl, stem_wav, pad):
         c = ruis(0.06) * np.exp(-np.arange(int(0.06 * SR)) / SR * 70)
         leg(sfx, c.astype(np.float32), e0 + k * 0.16 + rng.uniform(-0.02, 0.02), 0.35)
 
+    # de roep komt terug op de eindkaart
+    if roep is not None:
+        leg(sfx, roep * (0.35 / (np.abs(roep).max() + 1e-9)), tl['eind'] + 0.25)
+
     # deuntje terug op de eindkaart
     deuntje(tl['eind'] - 0.3, totaal - 0.3, gain=0.9)
 
@@ -301,13 +322,15 @@ def main():
     ap.add_argument('--stills', action='store_true')
     ap.add_argument('--proef', action='store_true')
     ap.add_argument('--stem', default='bm_george')
+    ap.add_argument('--roep', help="eigen 'Petryk!'-opname (wav) in plaats van de fluisterende verteller")
     ap.add_argument('--hergebruik', action='store_true', help='beeld niet opnieuw renderen, alleen tekst en geluid')
     a = ap.parse_args()
     UIT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         print('Voice-over maken...')
-        stem_wav, tijden, eind, totaal = maak_stem(tmp, a.stem)
+        roep = laad_roep(a.roep) if a.roep else None
+        stem_wav, tijden, eind, totaal = maak_stem(tmp, a.stem, roep)
         tl = tijdlijn(tijden, eind, totaal)
         tl_pad = tmp / 'tijdlijn.json'
         tl_pad.write_text(json.dumps(tl))
@@ -326,7 +349,7 @@ def main():
         ass = tmp / 'tekst.ass'
         maak_ass(tl, ass)
         wav = tmp / 'mix.wav'
-        maak_geluid(tl, stem_wav, wav)
+        maak_geluid(tl, stem_wav, wav, roep)
         uit = UIT / ('petryk-proef.mp4' if a.proef else 'petryk.mp4')
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(stil), '-i', str(wav),
                         '-vf', f'ass={ass}', '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium',
