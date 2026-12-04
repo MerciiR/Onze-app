@@ -68,3 +68,5 @@ python3 shorts/petryk/petryk.py               # volledige video
 ```
 
 Je hebt Node.js nodig. Op je eigen computer installeer je in `shorts/petryk` ook de browser-aansturing: `npm install playwright` en daarna `npx playwright install chromium`. Met `--roep shorts/input/petryk-roep.wav` gebruik je je eigen "Petryk!"-opname in plaats van de fluisterende verteller. Die opname gaat niet mee in git. De tekst staat in `REGELS` bovenin `petryk.py`. Pas die aan, dan schuift de hele timing mee.
+
+**Korte versie (± 15 s, geen verteller):** `python3 shorts/petryk/petryk_kort.py --roep shorts/input/petryk-roep.wav`. Elke 1,5 seconde een grotere ramp en daartussen zijn onbewogen kop. Hij eindigt met eten, zodat de video naadloos rondloopt.
