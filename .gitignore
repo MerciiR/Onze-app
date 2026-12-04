@@ -8,3 +8,5 @@ shorts/input/*
 *.wav
 __pycache__/
 shorts/modellen/
+
+node_modules/

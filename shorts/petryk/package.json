@@ -1,0 +1,8 @@
+{
+  "name": "petryk",
+  "private": true,
+  "description": "3D-Short 'What if Petryk was your pet?' (three.js, gerenderd via Playwright)",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

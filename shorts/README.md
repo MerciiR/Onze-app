@@ -55,3 +55,16 @@ python3 shorts/uhz1.py --stills   # snelle controle: één beeld per zin
 python3 shorts/uhz1.py            # volledige video (± 6 min renderen)
 python3 shorts/uhz1.py --stem bm_george   # andere stem (af_heart, bm_george, am_michael, bf_emma)
 ```
+
+## 3D-video: "What if Petryk was your pet?"
+
+`petryk/` maakt een Engelstalige 3D-Short (± 59 s) over de konijn-meme: Petryk negeert alles. Een gouden kool, een verrassingsfeest, brand en een meteoor laten hem koud, tot je je omdraait. Het beeld wordt gerenderd met three.js in een headless browser, de stem komt van Kokoro (`stem.py`) en muziek en geluidseffecten worden in het script zelf gemaakt.
+
+```bash
+cd shorts/petryk && npm install && cd ../..   # eenmalig (three.js)
+pip install kokoro-onnx soundfile huggingface_hub
+python3 shorts/petryk/petryk.py --stills      # snelle controle: één beeld per scène
+python3 shorts/petryk/petryk.py               # volledige video
+```
+
+Je hebt Node.js nodig. Op je eigen computer installeer je in `shorts/petryk` ook de browser-aansturing: `npm install playwright` en daarna `npx playwright install chromium`. De tekst staat in `REGELS` bovenin `petryk.py`. Pas die aan, dan schuift de hele timing mee.

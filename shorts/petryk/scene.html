@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const TL = window.TL;                      // tijdlijn uit petryk.py
+const S = TL.scenes;
+const W = window.innerWidth, H = window.innerHeight;
+
+// ---------- hulpjes ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, x) => a + (b - a) * x;
+const fase = (t, a, b) => smooth((t - a) / Math.max(b - a, 1e-6));
+const tussen = (t, a, b) => t >= a && t < b;
+let seed = 12345;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+scene.background = new THREE.Color(0x1a1410);
+
+const camera = new THREE.PerspectiveCamera(38, W / H, 0.02, 50);
+
+// ---------- licht ----------
+const hemi = new THREE.HemisphereLight(0xfff1dc, 0x4a3a2c, 0.9);
+scene.add(hemi);
+const zon = new THREE.DirectionalLight(0xffe6c4, 2.6);
+zon.position.set(-1.6, 3.2, 2.2);
+zon.castShadow = true;
+zon.shadow.mapSize.set(2048, 2048);
+zon.shadow.camera.left = -2; zon.shadow.camera.right = 2; zon.shadow.camera.top = 2; zon.shadow.camera.bottom = -2;
+zon.shadow.camera.near = 0.5; zon.shadow.camera.far = 8;
+zon.shadow.radius = 4; zon.shadow.bias = -0.0005; zon.shadow.normalBias = 0.02;
+scene.add(zon);
+const rand = new THREE.DirectionalLight(0xbfd6ff, 1.1);   // koel randlicht van achteren
+rand.position.set(1.5, 1.5, -2.5);
+scene.add(rand);
+const vuurLicht = new THREE.PointLight(0xff6a1a, 0, 6, 1.6);
+vuurLicht.position.set(0.95, 1.0, -0.9);
+scene.add(vuurLicht);
+const meteoorLicht = new THREE.PointLight(0xff3d1f, 0, 10, 1.2);
+meteoorLicht.position.set(-0.8, 1.6, -1.2);
+scene.add(meteoorLicht);
+
+// ---------- kamer ----------
+const vloerTex = canvasTex(1024, 1024, (g, w, h) => {
+  for (let i = 0; i < 8; i++) {
+    const y = i * h / 8;
+    const tint = 120 + Math.floor(rnd() * 30);
+    g.fillStyle = `rgb(${tint + 50},${tint},${tint - 40})`;
+    g.fillRect(0, y, w, h / 8);
+    for (let k = 0; k < 40; k++) {                 // houtnerf
+      g.strokeStyle = `rgba(70,40,20,${0.05 + rnd() * 0.08})`;
+      g.lineWidth = 1 + rnd() * 2;
+      g.beginPath();
+      const yy = y + rnd() * h / 8;
+      g.moveTo(0, yy); g.bezierCurveTo(w * 0.3, yy + rnd() * 6 - 3, w * 0.6, yy + rnd() * 6 - 3, w, yy + rnd() * 4 - 2);
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(40,22,10,0.55)'; g.fillRect(0, y, w, 3);
+    g.fillRect(rnd() * w, y, 3, h / 8);
+  }
+});
+vloerTex.wrapS = vloerTex.wrapT = THREE.RepeatWrapping;
+vloerTex.repeat.set(3, 3);
+const vloerMat = new THREE.MeshStandardMaterial({ map: vloerTex, roughness: 0.55, metalness: 0 });
+const vloer = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), vloerMat);
+vloer.rotation.x = -Math.PI / 2;
+vloer.receiveShadow = true;
+scene.add(vloer);
+
+const muurMat = new THREE.MeshStandardMaterial({ color: 0xcdb79a, roughness: 0.95 });
+const muur = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), muurMat);
+muur.position.set(0, 2.5, -1.6);
+muur.receiveShadow = true;
+scene.add(muur);
+const zijMuur = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), muurMat);
+zijMuur.position.set(-2.2, 2.5, 0); zijMuur.rotation.y = Math.PI / 2; zijMuur.receiveShadow = true;
+scene.add(zijMuur);
+const plint = new THREE.Mesh(new THREE.BoxGeometry(10, 0.12, 0.03), new THREE.MeshStandardMaterial({ color: 0xf2ebe0, roughness: 0.6 }));
+plint.position.set(0, 0.06, -1.585);
+scene.add(plint);
+
+// raam met lucht (de lucht kleurt rood bij de meteoor)
+const lucht = new THREE.ShaderMaterial({
+  uniforms: { boven: { value: new THREE.Color(0x6fa8e8) }, onder: { value: new THREE.Color(0xd8ecff) } },
+  vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'uniform vec3 boven; uniform vec3 onder; varying vec2 vUv; void main(){gl_FragColor=vec4(mix(onder,boven,vUv.y),1.);}',
+});
+const raamGroep = new THREE.Group();
+raamGroep.position.set(-0.75, 1.45, -1.595);
+const raamLucht = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.1), lucht);
+raamGroep.add(raamLucht);
+const kozijnMat = new THREE.MeshStandardMaterial({ color: 0xf5f0e8, roughness: 0.5 });
+for (const [w, h, x, y] of [[1.12, 0.06, 0, 0.58], [1.12, 0.06, 0, -0.58], [0.06, 1.2, 0.53, 0], [0.06, 1.2, -0.53, 0], [0.04, 1.1, 0, 0], [1.0, 0.04, 0, 0.05]]) {
+  const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), kozijnMat);
+  k.position.set(x, y, 0.025); k.castShadow = true; raamGroep.add(k);
+}
+scene.add(raamGroep);
+
+// keuken rechts achter
+const keuken = new THREE.Group();
+keuken.position.set(1.05, 0, -1.25);
+const kastMat = new THREE.MeshStandardMaterial({ color: 0x5f7f73, roughness: 0.6 });
+const kast = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.9, 0.62), kastMat);
+kast.position.y = 0.45; kast.castShadow = kast.receiveShadow = true; keuken.add(kast);
+const blad = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.05, 0.66), new THREE.MeshStandardMaterial({ color: 0xe9e2d6, roughness: 0.35 }));
+blad.position.y = 0.925; blad.castShadow = blad.receiveShadow = true; keuken.add(blad);
+const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.07, 32), new THREE.MeshStandardMaterial({ color: 0x2a2a2a, metalness: 0.7, roughness: 0.35 }));
+pan.position.set(-0.15, 0.99, 0); pan.castShadow = true; keuken.add(pan);
+const steel = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 8), pan.material);
+steel.rotation.z = Math.PI / 2; steel.position.set(-0.42, 1.0, 0); keuken.add(steel);
+for (let i = 0; i < 2; i++) {                       // greepjes
+  const g = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.02), new THREE.MeshStandardMaterial({ color: 0xd8d0c0, metalness: 0.6, roughness: 0.3 }));
+  g.position.set(-0.32 + i * 0.64, 0.78, 0.32); keuken.add(g);
+}
+scene.add(keuken);
+
+// ---------- Petryk ----------
+const furTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#8c7b69'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) {
+    const x = rnd() * w, y = rnd() * h, l = 4 + rnd() * 9, a = -0.4 + rnd() * 0.8 + Math.PI / 2;
+    const v = Math.floor(rnd() * 90);
+    g.strokeStyle = `rgba(${70 + v},${58 + v},${46 + v * 0.8},0.55)`;
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+});
+const furBump = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 12000; i++) {
+    const x = rnd() * w, y = rnd() * h, l = 3 + rnd() * 7, a = Math.PI / 2 + rnd() * 0.6 - 0.3, v = Math.floor(rnd() * 255);
+    g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+}, false);
+const vacht = new THREE.MeshPhysicalMaterial({ map: furTex, bumpMap: furBump, bumpScale: 1.2, roughness: 0.92, color: 0xffffff,
+  sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xd9c6b0) });
+const lichteVacht = vacht.clone(); lichteVacht.color = new THREE.Color(0xe8dccd);
+const witteVacht = vacht.clone(); witteVacht.color = new THREE.Color(0xfff6ec); witteVacht.map = null;
+const roze = new THREE.MeshStandardMaterial({ color: 0xe39a9a, roughness: 0.6 });
+const oogMat = new THREE.MeshPhysicalMaterial({ color: 0x0b0806, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05 });
+
+function bol(mat, sx, sy, sz, x, y, z, seg = 48) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, seg / 2 + 8), mat);
+  m.scale.set(sx, sy, sz); m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+const konijn = new THREE.Group();
+const lijf = new THREE.Group();
+konijn.add(lijf);
+lijf.add(bol(vacht, 0.27, 0.24, 0.33, 0, 0.24, -0.04));       // romp
+lijf.add(bol(vacht, 0.17, 0.17, 0.2, 0.15, 0.16, -0.1));        // achterpoten (dijen)
+lijf.add(bol(vacht, 0.17, 0.17, 0.2, -0.15, 0.16, -0.1));
+lijf.add(bol(lichteVacht, 0.17, 0.2, 0.15, 0, 0.27, 0.17));     // borst
+lijf.add(bol(lichteVacht, 0.05, 0.035, 0.09, 0.08, 0.035, 0.22)); // voorpootjes
+lijf.add(bol(lichteVacht, 0.05, 0.035, 0.09, -0.08, 0.035, 0.22));
+lijf.add(bol(vacht, 0.06, 0.03, 0.15, 0.2, 0.03, 0.02));          // achtervoeten
+lijf.add(bol(vacht, 0.06, 0.03, 0.15, -0.2, 0.03, 0.02));
+const staart = bol(witteVacht, 0.075, 0.075, 0.07, 0, 0.2, -0.38);
+lijf.add(staart);
+
+const kop = new THREE.Group();          // draaipunt in de nek
+kop.position.set(0, 0.42, 0.16);
+lijf.add(kop);
+kop.add(bol(vacht, 0.15, 0.135, 0.17, 0, 0.04, 0.05));          // schedel
+kop.add(bol(lichteVacht, 0.07, 0.06, 0.07, 0.045, -0.02, 0.15)); // wangen / snoet
+kop.add(bol(lichteVacht, 0.07, 0.06, 0.07, -0.045, -0.02, 0.15));
+const neus = bol(roze, 0.022, 0.016, 0.014, 0, 0.022, 0.208, 24);
+kop.add(neus);
+for (const s of [1, -1]) {
+  const oog = bol(oogMat, 0.03, 0.034, 0.03, s * 0.115, 0.07, 0.1, 32);
+  oog.castShadow = false;
+  kop.add(oog);
+  const glim = bol(new THREE.MeshBasicMaterial({ color: 0xffffff }), 0.007, 0.007, 0.004, s * 0.138, 0.085, 0.112, 12);
+  glim.castShadow = false;
+  kop.add(glim);
+}
+const oren = [];
+for (const s of [1, -1]) {
+  const oor = new THREE.Group();
+  oor.position.set(s * 0.06, 0.15, -0.02);
+  const buiten = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.2, 8, 24), vacht);
+  buiten.scale.set(1, 1, 0.42); buiten.position.y = 0.14; buiten.castShadow = true;
+  const binnen = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.16, 8, 24), roze);
+  binnen.scale.set(1, 1, 0.3); binnen.position.set(0, 0.14, 0.014);
+  oor.add(buiten, binnen);
+  oor.rotation.set(-0.25, s * 0.25, s * -0.18);
+  kop.add(oor);
+  oren.push(oor);
+}
+// feesthoedje (alleen zichtbaar vanaf het feest)
+const hoedTex = canvasTex(256, 256, (g, w, h) => {
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ff4fa0' : '#3fc6ff'; g.fillRect(0, i * h / 8, w, h / 8); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(rnd() * w, rnd() * h, 6, 0, 7); g.fill(); }
+});
+const hoed = new THREE.Group();
+const kegel = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.22, 32, 1, true), new THREE.MeshStandardMaterial({ map: hoedTex, roughness: 0.5, side: THREE.DoubleSide }));
+kegel.position.y = 0.11; kegel.castShadow = true;
+const pompon = bol(new THREE.MeshStandardMaterial({ color: 0xffe14d, roughness: 0.9 }), 0.03, 0.03, 0.03, 0, 0.23, 0, 16);
+hoed.add(kegel, pompon);
+hoed.position.set(0.03, 0.15, 0.06); hoed.rotation.set(0.2, 0, -0.25);
+kop.add(hoed);
+
+konijn.position.set(0.12, 0, 0);
+scene.add(konijn);
+
+// ---------- kool ----------
+function maakKool(mat, nerfMat) {
+  const g = new THREE.Group();
+  g.add(bol(mat, 0.1, 0.09, 0.1, 0, 0.09, 0, 32));
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2 + rnd() * 0.4;
+    const blad = new THREE.Mesh(new THREE.SphereGeometry(0.13, 32, 16, 0, Math.PI * 0.9, 0, Math.PI * 0.55), i % 2 ? mat : nerfMat);
+    blad.position.set(Math.cos(a) * 0.02, 0.02, Math.sin(a) * 0.02);
+    blad.rotation.set(0.3 + rnd() * 0.25, a, 0.1);
+    blad.scale.set(1, 0.9 + rnd() * 0.2, 1);
+    blad.material.side = THREE.DoubleSide;
+    blad.castShadow = true; blad.receiveShadow = true;
+    g.add(blad);
+  }
+  return g;
+}
+const koolGroen = new THREE.MeshStandardMaterial({ color: 0x8fcf5a, roughness: 0.55, side: THREE.DoubleSide });
+const koolLicht = new THREE.MeshStandardMaterial({ color: 0xbfe88a, roughness: 0.6, side: THREE.DoubleSide });
+const goud = new THREE.MeshStandardMaterial({ color: 0xffc94a, metalness: 1, roughness: 0.18, side: THREE.DoubleSide });
+const goud2 = new THREE.MeshStandardMaterial({ color: 0xf0b030, metalness: 1, roughness: 0.25, side: THREE.DoubleSide });
+const bord = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.025, 48), new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.25 }));
+bord.position.set(-0.36, 0.0125, 0.3); bord.castShadow = bord.receiveShadow = true;
+scene.add(bord);
+const kool = maakKool(koolGroen, koolLicht);
+kool.position.set(-0.36, 0.025, 0.3);
+scene.add(kool);
+const gouden = maakKool(goud, goud2);
+gouden.position.copy(kool.position);
+gouden.scale.setScalar(1.05);
+scene.add(gouden);
+
+// glinsters en vlammen: zachte ronde sprite
+const gloeiTex = canvasTex(128, 128, (g, w) => {
+  const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.6)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, w, w);
+});
+function sprite(kleur, blend = THREE.AdditiveBlending) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: gloeiTex, color: kleur, blending: blend, transparent: true, depthWrite: false }));
+  return s;
+}
+const glinsters = [];
+for (let i = 0; i < 14; i++) {
+  const s = sprite(0xfff2b0); s.userData = { a: rnd() * 6.28, r: 0.13 + rnd() * 0.08, y: 0.05 + rnd() * 0.22, f: 1 + rnd() * 2 };
+  scene.add(s); glinsters.push(s);
+}
+const koolGloed = sprite(0xffcc55); koolGloed.position.set(-0.36, 0.12, 0.3); scene.add(koolGloed);
+
+// kruimels tijdens het eten
+const kruimels = [];
+for (let i = 0; i < 16; i++) {
+  const k = bol(koolGroen, 0.012 + rnd() * 0.01, 0.006, 0.012 + rnd() * 0.01, -0.36 + (rnd() - 0.5) * 0.3, 0.006, 0.3 + (rnd() - 0.5) * 0.28, 8);
+  k.userData.t = rnd(); k.visible = false; scene.add(k); kruimels.push(k);
+}
+
+// ---------- feest ----------
+const feest = new THREE.Group();
+scene.add(feest);
+const ballonKleuren = [0xff4f6d, 0x3fc6ff, 0xffd23f, 0x7c5cff, 0x3fe0a0];
+const ballonnen = [];
+ballonKleuren.forEach((c, i) => {
+  const b = new THREE.Group();
+  const bal = bol(new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 }), 0.13, 0.16, 0.13, 0, 0, 0, 32);
+  const touw = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.9, 4), new THREE.MeshBasicMaterial({ color: 0xeeeeee }));
+  touw.position.y = -0.6;
+  b.add(bal, touw);
+  b.userData = { x: -1.3 + i * 0.32 + (i > 2 ? 1.25 : 0), z: -1.05 + rnd() * 0.3, y: 1.55 + rnd() * 0.35, f: rnd() * 6 };
+  feest.add(b); ballonnen.push(b);
+});
+const bannerTex = canvasTex(1024, 192, (g, w, h) => {
+  const kl = ['#ff4f6d', '#3fc6ff', '#ffd23f', '#7c5cff', '#3fe0a0'];
+  const tekst = 'HAPPY BIRTHDAY PETRYK';
+  g.font = '900 92px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let x = 40; const sp = (w - 80) / tekst.length;
+  [...tekst].forEach((ch, i) => { g.fillStyle = kl[i % kl.length]; g.fillText(ch, x + sp / 2, h / 2 + (i % 2 ? 8 : -8)); x += sp; });
+});
+const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.36), new THREE.MeshStandardMaterial({ map: bannerTex, transparent: true, roughness: 0.8 }));
+banner.position.set(0.45, 2.15, -1.58);
+feest.add(banner);
+// confetti: valt vanaf het feest en blijft daarna liggen
+const N_CONF = 420;
+const confGeo = new THREE.PlaneGeometry(0.022, 0.012);
+const confMat = new THREE.MeshStandardMaterial({ vertexColors: false, side: THREE.DoubleSide, roughness: 0.6 });
+const confetti = new THREE.InstancedMesh(confGeo, confMat, N_CONF);
+const confData = [];
+const kleurC = new THREE.Color();
+for (let i = 0; i < N_CONF; i++) {
+  confData.push({ x: (rnd() - 0.5) * 2.6, z: -1.3 + rnd() * 2.2, y0: 1.8 + rnd() * 1.4, v: 0.55 + rnd() * 0.5, s: rnd() * 6, r: rnd() * 6 });
+  confetti.setColorAt(i, kleurC.setHex(ballonKleuren[i % 5]));
+}
+confetti.receiveShadow = true;
+scene.add(confetti);
+
+// ---------- vuur & rook ----------
+const vlammen = [], rook = [];
+for (let i = 0; i < 70; i++) {
+  const s = sprite(i % 4 ? 0xd83a00 : 0xff8a10);
+  s.userData = { x: (rnd() - 0.5) * 0.9, z: (rnd() - 0.5) * 0.4, o: rnd(), sp: 0.7 + rnd() * 0.6, sz: 0.18 + rnd() * 0.22 };
+  scene.add(s); vlammen.push(s);
+}
+for (let i = 0; i < 26; i++) {
+  const s = sprite(0x15110e, THREE.NormalBlending);
+  s.userData = { x: (rnd() - 0.5) * 0.8, o: rnd(), sp: 0.25 + rnd() * 0.2, sz: 0.4 + rnd() * 0.4 };
+  scene.add(s); rook.push(s);
+}
+
+// ---------- meteoor (achter het raam) ----------
+const meteoor = new THREE.Group();
+const meteoorKern = bol(new THREE.MeshBasicMaterial({ color: 0xfff0d0 }), 1, 1, 1, 0, 0, 0, 24);
+meteoorKern.castShadow = false;
+const meteoorGloed = sprite(0xff6a2a); meteoorGloed.scale.setScalar(5);
+const meteoorStaart = [];
+for (let i = 0; i < 14; i++) { const s = sprite(0xff8a3a); meteoor.add(s); meteoorStaart.push(s); }
+meteoor.add(meteoorKern, meteoorGloed);
+scene.add(meteoor);
+
+// stof in jaar tien
+const stof = [];
+for (let i = 0; i < 60; i++) {
+  const s = sprite(0xfff0d8); s.userData = { x: (rnd() - 0.5) * 2.4, y: rnd() * 2, z: -1 + rnd() * 2, f: rnd() * 6 };
+  scene.add(s); stof.push(s);
+}
+
+// overgang: flits en verduistering voor de camera
+const voorvlak = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false }));
+voorvlak.renderOrder = 999; voorvlak.position.z = -0.1;
+camera.add(voorvlak);
+scene.add(camera);
+
+// ---------- camera-regie ----------
+const v = (x, y, z) => new THREE.Vector3(x, y, z);
+const KOP = v(0.14, 0.47, 0.15), KOOL = v(-0.36, 0.12, 0.3);
+const shots = [
+  [0,                         v(1.7, 1.35, 2.7),  v(0.0, 0.3, 0.0), 36],
+  [S.titel.tot - 0.3,         v(0.9, 0.85, 2.1),  v(-0.05, 0.3, 0.05), 36],
+  [S.thuis.van + 0.2,         v(0.15, 0.7, 1.9),  v(-0.1, 0.3, 0.1), 36],
+  [S.thuis.tot,               v(-0.05, 0.62, 1.6), v(-0.12, 0.3, 0.12), 36],
+  [S.roep.van,                v(1.438, 0.662, 1.268),  v(0.27, 0.55, 0.02), 31],
+  [S.negeer.tot,              v(1.123, 0.598, 0.863), v(0.29, 0.53, 0.03), 29],
+  [S.dag30.van + 0.15,        v(0.1, 0.75, 1.75), v(-0.08, 0.32, 0.1), 36],
+  [S.dag30.tot,               v(0.2, 0.8, 1.9),   v(-0.08, 0.32, 0.1), 36],
+  [S.goud.van + 0.15,         v(-0.8, 0.55, 1.45), v(-0.3, 0.18, 0.22), 34],
+  [S.goud.tot,                v(-0.7, 0.45, 1.2), v(-0.32, 0.16, 0.24), 34],
+  [S.goud2.van,               v(1.512, 0.63, 0.548), v(0.28, 0.55, 0.02), 31],
+  [S.goud2.tot,               v(1.352, 0.63, 0.468), v(0.28, 0.55, 0.02), 30],
+  [S.feest.van + 0.1,         v(0.35, 1.05, 2.75), v(0.1, 0.75, -0.3), 40],
+  [S.feest.tot,               v(0.3, 0.95, 2.45), v(0.1, 0.7, -0.3), 40],
+  [S.feest2.van,              v(1.401, 0.724, 1.306), v(0.27, 0.6, 0.02), 32],
+  [S.feest2.tot,              v(1.278, 0.724, 1.167), v(0.27, 0.6, 0.02), 31],
+  [S.vuur.van + 0.1,          v(-0.45, 0.95, 2.3), v(0.5, 0.55, -0.7), 40],
+  [S.vuur.tot,                v(-0.5, 0.9, 2.1),  v(0.45, 0.55, -0.7), 40],
+  [S.vuur2.van,               v(-0.25, 0.62, 1.25), v(0.35, 0.55, -0.25), 36],
+  [S.vuur2.tot,               v(-0.2, 0.6, 1.12), v(0.35, 0.55, -0.25), 35],
+  [S.meteoor.van + 0.1,       v(0.75, 0.9, 2.2),  v(-0.45, 1.1, -1.3), 42],
+  [S.meteoor.tot,             v(0.65, 0.85, 1.9), v(-0.5, 1.2, -1.4), 42],
+  [S.meteoor2.van,            v(1.518, 0.62, 0.989), v(0.2, 0.62, -0.05), 32],
+  [S.meteoor2.tot,            v(1.44, 0.62, 0.926), v(0.2, 0.62, -0.05), 31],
+  [S.jaar10.van,              v(1.3, 1.25, 2.6),  v(0.0, 0.35, 0.0), 38],
+  [S.jaar10.tot,              v(0.6, 0.85, 1.85), v(0.0, 0.35, 0.05), 36],
+  [S.opgeven.van + 0.2,       v(0.6, 0.85, 1.85), v(0.0, 0.35, 0.05), 36],
+  [S.opgeven.tot,             v(0.75, 0.95, 1.9), v(2.4, 0.9, 0.9), 38],   // je draait je om
+  [S.eten.van - 0.05,         v(0.75, 0.95, 1.9), v(2.4, 0.9, 0.9), 38],
+  [S.eten.van + 0.35,         v(0.95, 0.52, 1.85), v(-0.15, 0.24, 0.15), 33], // snel terug
+  [TL.eind,                   v(0.82, 0.46, 1.65), v(-0.17, 0.22, 0.15), 32],
+  [TL.totaal,                 v(0.9, 0.52, 1.85), v(-0.17, 0.22, 0.15), 32],
+];
+// harde knippen: geen overvloei tussen deze shots
+const knip = new Set([S.thuis.van + 0.2, S.roep.van, S.dag30.van + 0.15, S.goud.van + 0.15, S.goud2.van, S.feest.van + 0.1,
+  S.feest2.van, S.vuur.van + 0.1, S.vuur2.van, S.meteoor.van + 0.1, S.meteoor2.van, S.jaar10.van]);
+
+function cameraOp(t) {
+  let i = 0;
+  while (i < shots.length - 2 && t >= shots[i + 1][0]) i++;
+  const [t0, p0, d0, f0] = shots[i], [t1, p1, d1, f1] = shots[i + 1];
+  let x = (t - t0) / Math.max(t1 - t0, 1e-6);
+  x = knip.has(t1) ? 0 : (i + 1 === 29 ? smooth(clamp(x)) ** 0.6 : smooth(clamp(x)));
+  if (knip.has(t1)) { camera.position.copy(p0); } else { camera.position.lerpVectors(p0, p1, x); }
+  const doel = knip.has(t1) ? d0.clone() : d0.clone().lerp(d1, x);
+  camera.fov = knip.has(t1) ? f0 : lerp(f0, f1, x);
+  // binnen een shot met knip aan het eind: langzame drift
+  if (knip.has(t1)) {
+    const d = clamp((t - t0) / Math.max(t1 - t0, 1e-6));
+    camera.position.lerp(p0.clone().multiplyScalar(0.97).add(d0.clone().multiplyScalar(0.03)), d);
+  }
+  // handcamera-ademen
+  camera.position.x += Math.sin(t * 0.7) * 0.006; camera.position.y += Math.sin(t * 0.9 + 1) * 0.004;
+  // schudden bij de meteoor
+  const schud = tussen(t, S.meteoor.van, S.meteoor2.van) ? fase(t, S.meteoor.van, S.meteoor2.van - 0.2) * 0.03 : 0;
+  camera.position.x += Math.sin(t * 61) * schud; camera.position.y += Math.cos(t * 53) * schud;
+  camera.lookAt(doel);
+  camera.updateProjectionMatrix();
+}
+
+// ---------- per beeld ----------
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), tmpV = new THREE.Vector3(), tmpS = new THREE.Vector3();
+
+window.renderFrame = function (t) {
+  const vanaf = (k) => t >= S[k].van;
+  const goudAan = tussen(t, S.goud.van + 0.6, S.feest.van);
+  const feestAan = t >= S.feest.van;
+  const vuurNiveau = t < S.vuur.van ? 0 : (t < S.jaar10.van ? fase(t, S.vuur.van, S.vuur.van + 1.6) : 0);
+  const meteoorF = tussen(t, S.meteoor.van, S.jaar10.van) ? fase(t, S.meteoor.van, S.meteoor2.van) : 0;
+  const jaar10 = t >= S.jaar10.van;
+  const eetStart = S.eten.van + 0.15;
+  const eten = t >= eetStart;
+
+  // --- konijn: ademen, neus, oren; draait pas bij het eten ---
+  const adem = 1 + Math.sin(t * 2.6) * 0.012;
+  lijf.scale.set(1, adem, 1);
+  const twitchFase = (t * (eten ? 9 : 5.5)) % 1;
+  const twitch = (Math.floor(t * 1.3) % 3 !== 2 || eten) ? Math.sin(twitchFase * Math.PI * 2) * 0.22 : 0;
+  neus.scale.set(0.022 * (1 + twitch * 0.25), 0.016 * (1 - twitch * 0.3), 0.014);
+  neus.position.y = 0.022 + twitch * 0.002;
+  oren[0].rotation.x = -0.25 + Math.sin(t * 0.8) * 0.03 + (eten ? -0.18 * fase(t, eetStart, eetStart + 0.3) : 0);
+  oren[1].rotation.x = -0.25 + Math.sin(t * 0.8 + 0.6) * 0.03 + (eten ? -0.18 * fase(t, eetStart, eetStart + 0.3) : 0);
+  oren[0].rotation.z = -0.18 + (tussen(t, S.meteoor.van, S.meteoor2.van) ? Math.sin(t * 40) * 0.05 * meteoorF : 0); // wind van de meteoor
+  // weggedraaid (zoals in de meme), bij het eten in één keer naar de kool
+  const weg = 1.45, naarKool = -0.95;
+  const draai = eten ? lerp(weg, naarKool, fase(t, eetStart, eetStart + 0.35)) : weg;
+  konijn.rotation.y = draai;
+  konijn.position.x = eten ? lerp(0.12, 0.04, fase(t, eetStart, eetStart + 0.35)) : 0.12;
+  konijn.position.z = eten ? lerp(0, 0.0, fase(t, eetStart, eetStart + 0.35)) : 0;
+  // kop: bij het eten omlaag en kauwen
+  const kauw = eten ? Math.sin((t - eetStart) * 2 * Math.PI * 5.5) : 0;
+  kop.rotation.x = eten ? 0.8 * fase(t, eetStart, eetStart + 0.35) + kauw * 0.05 : Math.sin(t * 0.5) * 0.02;
+  kop.position.y = 0.42 - (eten ? 0.07 * fase(t, eetStart, eetStart + 0.35) : 0);
+  kop.position.z = 0.16 + (eten ? 0.05 * fase(t, eetStart, eetStart + 0.35) : 0);
+  kop.rotation.y = eten ? 0 : Math.sin(t * 0.37) * 0.03;
+  hoed.visible = feestAan;
+
+  // --- kool ---
+  kool.visible = !goudAan;
+  gouden.visible = goudAan;
+  const pop = goudAan ? 1 + 0.25 * Math.max(0, 1 - (t - S.goud.van - 0.6) / 0.25) * Math.sin(clamp((t - S.goud.van - 0.6) / 0.25) * Math.PI) : 1;
+  gouden.scale.setScalar(1.05 * pop);
+  gouden.rotation.y = t * 0.6;
+  koolGloed.visible = goudAan;
+  koolGloed.material.opacity = 0.35 + Math.sin(t * 3) * 0.1; koolGloed.scale.setScalar(0.55);
+  glinsters.forEach((s, i) => {
+    const d = s.userData; s.visible = goudAan;
+    const a = d.a + t * 0.8;
+    s.position.set(-0.36 + Math.cos(a) * d.r, d.y + Math.sin(t * d.f + i) * 0.02, 0.3 + Math.sin(a) * d.r);
+    const k = Math.max(0, Math.sin(t * d.f * 2 + i * 1.7)); s.scale.setScalar(0.02 + k * 0.05); s.material.opacity = k;
+  });
+  // opeten: in hapjes kleiner
+  const hapjes = eten ? Math.floor((t - eetStart - 0.3) / 0.33) : 0;
+  const rest = eten ? Math.max(0.3, 1 - Math.max(0, hapjes) * 0.07) : 1;
+  kool.scale.set(rest, rest, rest);
+  kool.rotation.y = eten ? hapjes * 0.4 : 0;
+  kruimels.forEach((k) => { k.visible = eten && (t - eetStart) / (TL.eind - eetStart + 2) > k.userData.t; });
+
+  // --- feest ---
+  feest.visible = feestAan;
+  ballonnen.forEach((b, i) => {
+    const d = b.userData;
+    const binnen = fase(t, S.feest.van + i * 0.08, S.feest.van + 0.5 + i * 0.08);
+    let y = lerp(0.2, d.y, binnen) + Math.sin(t * 1.1 + d.f) * 0.03;
+    let sc = 1;
+    if (jaar10) { y = 0.12; sc = 0.6; }                       // na tien jaar leeggelopen op de grond
+    b.position.set(d.x, y, d.z); b.rotation.z = Math.sin(t * 0.9 + d.f) * 0.08;
+    b.children[0].scale.set(0.13 * sc, 0.16 * sc * (jaar10 ? 0.45 : 1), 0.13 * sc);
+    b.children[1].visible = !jaar10;
+  });
+  banner.rotation.z = jaar10 ? -0.12 : 0; banner.position.y = jaar10 ? 2.05 : 2.15;
+  confetti.visible = feestAan;
+  if (feestAan) {
+    const dt = t - S.feest.van;
+    confData.forEach((c, i) => {
+      const y = Math.max(0.004, c.y0 - dt * c.v);
+      const valt = y > 0.004;
+      tmpV.set(c.x + (valt ? Math.sin(dt * 3 + c.s) * 0.08 : 0), y, c.z);
+      tmpE.set(valt ? dt * 5 + c.r : -Math.PI / 2, valt ? dt * 3 + c.s : c.r, 0);
+      tmpQ.setFromEuler(tmpE); tmpS.set(1, 1, 1);
+      confetti.setMatrixAt(i, tmpM.compose(tmpV, tmpQ, tmpS));
+    });
+    confetti.instanceMatrix.needsUpdate = true;
+  }
+
+  // --- vuur ---
+  vlammen.forEach((s, i) => {
+    const d = s.userData; s.visible = vuurNiveau > 0.01;
+    if (!s.visible) return;
+    const c = (t * d.sp + d.o) % 1;
+    s.position.set(1.05 + d.x * (1 - c * 0.6), 0.95 + c * 0.9 * vuurNiveau, -1.25 + d.z);
+    const fl = 0.8 + 0.2 * Math.sin(t * 23 + i);
+    s.scale.setScalar(d.sz * (1 - c * 0.7) * vuurNiveau * fl * 1.6);
+    s.material.opacity = (1 - c) * 0.55;
+  });
+  rook.forEach((s) => {
+    const d = s.userData; s.visible = vuurNiveau > 0.01;
+    if (!s.visible) return;
+    const c = (t * d.sp + d.o) % 1;
+    s.position.set(1.05 + d.x + c * 0.3, 1.5 + c * 1.6, -1.35);
+    s.scale.setScalar(d.sz * (0.6 + c) * vuurNiveau);
+    s.material.opacity = Math.sin(c * Math.PI) * 0.75 * vuurNiveau;
+  });
+  vuurLicht.intensity = vuurNiveau * (5 + Math.sin(t * 17) * 1.5 + Math.sin(t * 29) * 1.0);
+  kastMat.color.setHex(jaar10 ? 0x2a2622 : 0x5f7f73);      // aangebrand na tien jaar
+
+  // --- meteoor ---
+  meteoor.visible = meteoorF > 0;
+  if (meteoor.visible) {
+    const m = meteoorF;
+    // in het vlak van het raam (net vóór de lucht), van rechtsboven naar het midden
+    meteoor.position.set(lerp(-0.42, -0.72, m), lerp(1.92, 1.42, m), -1.588);
+    const k = lerp(0.025, 0.2, m * m);
+    meteoorKern.scale.set(k, k, 0.001);
+    meteoorGloed.scale.setScalar(k * 6);
+    meteoorStaart.forEach((s, i) => {
+      s.position.set(i * k * 0.55, i * k * 0.75, 0.0005);
+      s.scale.setScalar(k * 4 * (1 - i / 16)); s.material.opacity = 0.7 * (1 - i / 14);
+    });
+  }
+  const rood = Math.sqrt(meteoorF);
+  lucht.uniforms.boven.value.setHex(0x6fa8e8).lerp(new THREE.Color(0x5a0d05), rood);
+  lucht.uniforms.onder.value.setHex(0xd8ecff).lerp(new THREE.Color(0xff8a3a), rood);
+  meteoorLicht.intensity = rood * rood * (10 + Math.sin(t * 13) * 3);
+  // jaar tien: schemer
+  if (jaar10) {
+    lucht.uniforms.boven.value.setHex(0x2b2350); lucht.uniforms.onder.value.setHex(0xc9806a);
+  }
+  zon.intensity = jaar10 ? 1.3 : 2.6 * (1 - rood * 0.4);
+  hemi.intensity = jaar10 ? 0.55 : 0.9;
+  stof.forEach((s) => {
+    const d = s.userData; s.visible = jaar10;
+    s.position.set(d.x + Math.sin(t * 0.3 + d.f) * 0.1, (d.y + t * 0.03) % 2, d.z);
+    s.scale.setScalar(0.012); s.material.opacity = 0.5 + Math.sin(t * 2 + d.f) * 0.3;
+  });
+
+  // --- overgangen ---
+  let flits = 0, donker = 0;
+  for (const k of ['feest', 'jaar10']) flits = Math.max(flits, 1 - clamp((t - S[k].van) / 0.35) - (t < S[k].van ? 1 : 0));
+  flits = Math.max(flits, t < S.meteoor2.van ? 0 : 0.9 * (1 - clamp((t - S.meteoor2.van) / 0.12)) * (t < S.meteoor2.van + 0.12 ? 1 : 0));
+  donker = Math.max(1 - clamp(t / 0.4), fase(t, TL.eind, TL.eind + 0.6) * 0.72, (1 - fase(t, S.jaar10.van - 0.05, S.jaar10.van + 0.6)) * (t > S.meteoor2.tot ? 1 : 0) * fase(t, S.meteoor2.tot, S.jaar10.van - 0.05));
+  if (flits > 0.001) { voorvlak.material.color.setHex(0xffffff); voorvlak.material.opacity = flits; }
+  else { voorvlak.material.color.setHex(0x000000); voorvlak.material.opacity = donker; }
+
+  cameraOp(t);
+  renderer.render(scene, camera);
+};
+window.klaar = true;
+</script>
+</body>
+</html>
