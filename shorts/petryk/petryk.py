@@ -151,8 +151,9 @@ def maak_ass(tl, pad):
         vorige = n
         t += stap
     # kleine reactie-meter onder de teller
-    r.append(f'Dialogue: 1,{at(van)},{at(tot)},Klein,,0,0,0,,{{\\pos(540,318)\\fad(300,300)}}Times Petryk reacted:  0')
-    r.append(f'Dialogue: 2,{at(S["eten"]["van"] + 0.6)},{at(tot)},Klein,,0,0,0,,'
+    omslag = S['eten']['van'] + 0.6
+    r.append(f'Dialogue: 1,{at(van)},{at(omslag)},Klein,,0,0,0,,{{\\pos(540,318)\\fad(300,0)}}Times Petryk reacted:  0')
+    r.append(f'Dialogue: 2,{at(omslag)},{at(tot)},Klein,,0,0,0,,'
              f'{{\\pos(540,318)\\1c&H0040D8FF&}}Times Petryk reacted:  1 (for the cabbage)')
 
     eind, tot_all = tl['eind'], tl['totaal']
@@ -232,7 +233,7 @@ def maak_geluid(tl, stem_wav, pad):
     kn = ruis(v1 - v0, 30) * 0.12
     for _ in range(int((v1 - v0) * 18)):
         i = rng.integers(0, len(kn) - 2000)
-        kn[i:i + 300] += rng.normal(0, 0.6, 300) * np.exp(-np.arange(300) / 60)
+        kn[i:i + 300] += rng.normal(0, 0.35, 300) * np.exp(-np.arange(300) / 60)
     kn *= np.minimum(np.arange(len(kn)) / SR / 0.5, 1)
     leg(sfx, kn, v0)
     # feest: toeter + confetti-plop
@@ -261,6 +262,10 @@ def maak_geluid(tl, stem_wav, pad):
     # deuntje terug op de eindkaart
     deuntje(tl['eind'] - 0.3, totaal - 0.3, gain=0.9)
 
+    # effecten zijn ruis: scherpste hoogtes eraf, anders schiet de AAC-encoder over (+4 dB pieken gemeten)
+    for _ in range(3):
+        sfx = np.convolve(sfx, np.array([0.25, 0.5, 0.25], np.float32), 'same').astype(np.float32)
+
     stem, sr = sf.read(stem_wav, dtype='float32')
     m = np.zeros(n, np.float32)
     m[:len(stem)] += stem * 1.0
@@ -278,7 +283,8 @@ def maak_geluid(tl, stem_wav, pad):
     sf.write(ruw, np.stack([mix, mix], 1), SR)
     from shorts import luidheid_filter
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(ruw), '-af',
-                    luidheid_filter(ruw, compressor=False), '-ar', str(SR), str(pad)], check=True)
+                    luidheid_filter(ruw, compressor=False) + ',alimiter=limit=0.84:attack=1:release=50:level=false',
+                    '-ar', str(SR), str(pad)], check=True)
 
 
 # ---------------- alles samen ----------------
@@ -295,6 +301,7 @@ def main():
     ap.add_argument('--stills', action='store_true')
     ap.add_argument('--proef', action='store_true')
     ap.add_argument('--stem', default='bm_george')
+    ap.add_argument('--hergebruik', action='store_true', help='beeld niet opnieuw renderen, alleen tekst en geluid')
     a = ap.parse_args()
     UIT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -311,8 +318,11 @@ def main():
             print('stills klaar in', UIT)
             return
         fps = 10 if a.proef else FPS
-        stil = tmp / 'beeld.mp4'
-        render_beeld(tl_pad, stil, fps)
+        stil = UIT / ('petryk-beeld-proef.mp4' if a.proef else 'petryk-beeld.mp4')
+        if a.hergebruik and stil.exists():
+            print('  bestaand beeld hergebruiken:', stil.name)
+        else:
+            render_beeld(tl_pad, stil, fps)
         ass = tmp / 'tekst.ass'
         maak_ass(tl, ass)
         wav = tmp / 'mix.wav'

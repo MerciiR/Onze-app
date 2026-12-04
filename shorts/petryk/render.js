@@ -1,6 +1,7 @@
 // Rendert scene.html beeld voor beeld in headless Chromium (WebGL via SwiftShader).
 //   node render.js tijdlijn.json uit.mp4 30
 //   node render.js tijdlijn.json uit-prefix 0 --stills 1.2,5.0,...
+//   node render.js tijdlijn.json stuk.mp4 30 --range 50.0,54.7   (alleen dit stuk)
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -55,7 +56,9 @@ async function beeld(page, t, type, pad) {
       return;
     }
     const fps = Number(fpsArg);
-    const n = Math.ceil(TL.totaal * fps);
+    let [i0, i1] = [0, Math.ceil(TL.totaal * fps)];
+    if (vlag === '--range') { const [a, b] = stillsArg.split(',').map(Number); i0 = Math.round(a * fps); i1 = Math.round(b * fps); }
+    const n = i1 - i0;
     const map = fs.mkdtempSync(path.join(os.tmpdir(), 'petryk-'));
     const werkers = Math.max(1, Math.min(4, os.cpus().length));
     const pages = await Promise.all(Array.from({ length: werkers }, () => nieuwePagina(browser, poort)));
@@ -63,7 +66,7 @@ async function beeld(page, t, type, pad) {
     const start = Date.now();
     await Promise.all(pages.map(async (page, w) => {
       for (let i = w; i < n; i += werkers) {
-        await beeld(page, i / fps, 'jpeg', path.join(map, `f${String(i).padStart(5, '0')}.jpg`));
+        await beeld(page, (i0 + i) / fps, 'jpeg', path.join(map, `f${String(i).padStart(5, '0')}.jpg`));
         klaar++;
         if (klaar % (fps * 5) === 0) {
           const s = (Date.now() - start) / 1000;
