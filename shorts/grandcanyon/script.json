@@ -1,38 +1,116 @@
 {
   "titel": "Congratulations, you've built the Grand Canyon National Park",
   "stem": "am_michael",
-  "snelheid": 1.0,
+  "snelheid": 1.05,
   "stijl": "photorealistic 3D render, high-angle aerial drone view, bright natural daylight, crisp clean detail like a premium architectural visualization, soft realistic shadows, smooth slow cinematic camera movement, vertical 9:16, no captions, no watermark",
   "shots": [
-    {"tekst": "In Arizona, a dusty dirt road runs for miles through the desert.",
-     "prompt": "A long straight dusty sand road cutting through flat Arizona high desert with sagebrush and juniper trees, an old horse-drawn stagecoach kicking up a trail of dust, a weathered wooden roadside sign reading 'GRAND CANYON 60 MILES', camera slowly follows the stagecoach from behind and above"},
-    {"tekst": "And then, the ground just ends.",
-     "prompt": "Camera glides forward low over the same dusty road and flat desert, the road suddenly stops at a cliff edge and the enormous Grand Canyon opens up below, layered red and orange rock walls stretching to the horizon, dramatic reveal"},
-    {"tekst": "Below you is a canyon, a mile deep, and two hundred seventy-seven miles long.",
-     "prompt": "Wide aerial view over the Grand Canyon, the Colorado River a thin green ribbon at the very bottom, layered red, orange and cream rock strata, buttes and side canyons, camera slowly descends into the canyon to show its depth"},
-    {"tekst": "But in the 1890s, getting here meant a full day in a bumpy stagecoach.",
-     "prompt": "Close aerial view of an 1890s stagecoach with four horses bouncing over a rough rocky desert track, dusty tired passengers in period clothing holding their hats, warm afternoon light, camera tracks alongside"},
-    {"tekst": "So, somebody builds a railroad straight to the edge. This is the Grand Canyon Railway.",
-     "prompt": "An early-1900s black steam locomotive with passenger cars arriving at a small wooden train station right on the rim of the Grand Canyon, steam rising, tracks curving through pine forest, camera rises from track level to an aerial view"},
-    {"tekst": "But now, hundreds of visitors arrive, and there's nowhere to sleep.",
-     "prompt": "Crowds of early-1900s tourists with suitcases and parasols gathered near the train station on the canyon rim, a few small canvas tents, people looking around confused, aerial view slowly pushing in"},
-    {"tekst": "So, you build a grand hotel right on the rim. This is El Tovar.",
-     "prompt": "A large rustic hotel built from dark logs and grey stone with a green roof, standing right on the edge of the Grand Canyon among pine trees, guests on the porch, horse carriages out front, slow aerial orbit around the building"},
-    {"tekst": "But everybody wants to see the bottom.",
-     "prompt": "Tourists in early-1900s clothing leaning over a low stone wall at the canyon rim, peering down into the deep canyon, camera starts behind them and tilts down over the edge to reveal the drop"},
-    {"tekst": "So, you carve a trail down the cliffs, and send people down on mules.",
-     "prompt": "A long line of riders on mules descending a narrow zigzag trail carved into the red cliff wall of the Grand Canyon, switchbacks visible far below, small dust puffs, aerial view slowly following the mule train"},
-    {"tekst": "But the canyon is so big, people want to see more of it.",
-     "prompt": "Very wide aerial view along the rim of the Grand Canyon showing endless canyon stretching into the distance, a few tiny people at one viewpoint, camera pulls back to emphasize scale"},
-    {"tekst": "So, you add a road along the rim, with lookout points. And at the very end, a stone watchtower.",
-     "prompt": "A winding road along the forested canyon rim with vintage 1930s cars, several stone lookout platforms with tourists, ending at a tall round stone watchtower built on the edge of the cliff, aerial camera flies along the road toward the tower"},
-    {"tekst": "In 1919, it becomes a national park. Now, almost five million people come every year.",
-     "prompt": "A modern national park entrance station with a large wooden sign reading 'GRAND CANYON NATIONAL PARK', a long line of modern cars, RVs and tour buses waiting to enter, pine forest around, aerial view slowly rising"},
-    {"tekst": "So, on the west side, the Hualapai tribe builds a glass bridge, hanging right over the edge.",
-     "prompt": "A U-shaped glass skywalk extending out from the cliff edge over the Grand Canyon, tourists walking on the transparent floor with the deep canyon below, aerial camera orbiting around the skywalk"},
-    {"tekst": "Add a ranger hat, a mule, and a sunset.",
-     "prompt": "Golden sunset over the Grand Canyon, a park ranger flat hat resting on a stone railing in the foreground, a saddled mule standing nearby, warm orange and purple light on the layered canyon walls, slow camera push in"},
-    {"tekst": "Congratulations, you've built the Grand Canyon National Park.",
-     "prompt": "Grand final wide aerial shot at sunset over the Grand Canyon showing everything together: the rim hotel, the railway station, the rim road with lookout points, the stone watchtower and the mule trail, camera slowly pulls back and rises high"}
-  ]
+    {
+      "tekst": "This dusty road in Arizona goes on for miles, with nothing around.",
+      "prompt": "A long straight dusty sand road cutting through flat Arizona high desert with sagebrush and juniper trees, an old horse-drawn stagecoach kicking up a trail of dust, a weathered wooden roadside sign reading 'GRAND CANYON 60 MILES', camera slowly follows the stagecoach from behind and above",
+      "sfx": [
+        "wind"
+      ]
+    },
+    {
+      "tekst": "And then... the ground just disappears.",
+      "prompt": "Camera glides forward low over the same dusty road and flat desert, the road suddenly stops at a cliff edge and the enormous Grand Canyon opens up below, layered red and orange rock walls stretching to the horizon, dramatic reveal",
+      "sfx": [
+        "wind",
+        "onthulling"
+      ]
+    },
+    {
+      "tekst": "Below you is a hole a mile deep, and two hundred seventy-seven miles long. A river took six million years to dig it.",
+      "prompt": "Wide aerial view over the Grand Canyon, the Colorado River a thin green ribbon at the very bottom, layered red, orange and cream rock strata, buttes and side canyons, camera slowly descends into the canyon to show its depth",
+      "sfx": [
+        "wind"
+      ]
+    },
+    {
+      "tekst": "But back in the 1890s, getting here meant a full day of bouncing around in a stagecoach.",
+      "prompt": "Close aerial view of an 1890s stagecoach with four horses bouncing over a rough rocky desert track, dusty tired passengers in period clothing holding their hats, warm afternoon light, camera tracks alongside",
+      "sfx": [
+        "hoeven"
+      ]
+    },
+    {
+      "tekst": "So, somebody builds a railroad, straight to the edge. This is the Grand Canyon Railway.",
+      "prompt": "An early-1900s black steam locomotive with passenger cars arriving at a small wooden train station right on the rim of the Grand Canyon, steam rising, tracks curving through pine forest, camera rises from track level to an aerial view",
+      "sfx": [
+        "fluit"
+      ]
+    },
+    {
+      "tekst": "But now, hundreds of tourists show up... and there's nowhere to sleep.",
+      "prompt": "Crowds of early-1900s tourists with suitcases and parasols gathered near the train station on the canyon rim, a few small canvas tents, people looking around confused, aerial view slowly pushing in",
+      "sfx": [
+        "mensen"
+      ]
+    },
+    {
+      "tekst": "So, you build a giant log hotel, right on the cliff. This is El Tovar.",
+      "prompt": "A large rustic hotel built from dark logs and grey stone with a green roof, standing right on the edge of the Grand Canyon among pine trees, guests on the porch, horse carriages out front, slow aerial orbit around the building",
+      "sfx": [
+        "mensen"
+      ]
+    },
+    {
+      "tekst": "But everybody wants to see the bottom.",
+      "prompt": "Tourists in early-1900s clothing leaning over a low stone wall at the canyon rim, peering down into the deep canyon, camera starts behind them and tilts down over the edge to reveal the drop",
+      "sfx": [
+        "wind"
+      ]
+    },
+    {
+      "tekst": "So, you carve a trail down the cliffs, and send people down on mules.",
+      "prompt": "A long line of riders on mules descending a narrow zigzag trail carved into the red cliff wall of the Grand Canyon, switchbacks visible far below, small dust puffs, aerial view slowly following the mule train",
+      "sfx": [
+        "hoeven"
+      ]
+    },
+    {
+      "tekst": "But the canyon is so huge, one view isn't enough.",
+      "prompt": "Very wide aerial view along the rim of the Grand Canyon showing endless canyon stretching into the distance, a few tiny people at one viewpoint, camera pulls back to emphasize scale",
+      "sfx": [
+        "wind"
+      ]
+    },
+    {
+      "tekst": "So, you build a road along the rim, with lookout points. And at the very end, a stone watchtower.",
+      "prompt": "A winding road along the forested canyon rim with vintage 1930s cars, several stone lookout platforms with tourists, ending at a tall round stone watchtower built on the edge of the cliff, aerial camera flies along the road toward the tower",
+      "sfx": [
+        "wind"
+      ]
+    },
+    {
+      "tekst": "In 1919, it becomes a national park. And today? Almost five million people a year.",
+      "prompt": "A modern national park entrance station with a large wooden sign reading 'GRAND CANYON NATIONAL PARK', a long line of modern cars, RVs and tour buses waiting to enter, pine forest around, aerial view slowly rising",
+      "sfx": [
+        "mensen"
+      ]
+    },
+    {
+      "tekst": "So, on the west side, the Hualapai tribe builds a glass bridge, hanging right over the drop.",
+      "prompt": "A U-shaped glass skywalk extending out from the cliff edge over the Grand Canyon, tourists walking on the transparent floor with the deep canyon below, aerial camera orbiting around the skywalk",
+      "sfx": [
+        "wind",
+        "onthulling"
+      ]
+    },
+    {
+      "tekst": "Add a ranger hat, a mule, and a sunset.",
+      "prompt": "Golden sunset over the Grand Canyon, a park ranger flat hat resting on a stone railing in the foreground, a saddled mule standing nearby, warm orange and purple light on the layered canyon walls, slow camera push in",
+      "sfx": [
+        "wind"
+      ]
+    },
+    {
+      "tekst": "Congratulations. You've built the Grand Canyon National Park.",
+      "prompt": "Grand final wide aerial shot at sunset over the Grand Canyon showing everything together: the rim hotel, the railway station, the rim road with lookout points, the stone watchtower and the mule trail, camera slowly pulls back and rises high",
+      "sfx": [
+        "finale"
+      ]
+    }
+  ],
+  "pauze": 0.22
 }

@@ -5,7 +5,7 @@ import numpy as np
 
 MAP = Path(__file__).parent / 'modellen' / 'kokoro'
 REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX'
-STEMMEN = ['af_heart', 'bm_george', 'am_michael', 'bf_emma']
+STEMMEN = ['af_heart', 'af_bella', 'bm_george', 'bm_fable', 'am_michael', 'am_fenrir', 'am_puck', 'bf_emma']
 
 _k = None
 
@@ -19,6 +19,8 @@ def _laad():
     MAP.mkdir(parents=True, exist_ok=True)
     model = hf_hub_download(REPO, 'onnx/model.onnx', local_dir=MAP)
     vpad = MAP / 'voices.npz'
+    if vpad.exists() and set(np.load(vpad).files) != set(STEMMEN):
+        vpad.unlink()
     if not vpad.exists():
         v = {n: np.fromfile(hf_hub_download(REPO, f'voices/{n}.bin', local_dir=MAP), np.float32).reshape(-1, 1, 256)
              for n in STEMMEN}
