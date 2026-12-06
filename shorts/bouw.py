@@ -150,13 +150,14 @@ def verbeter_spelling(woorden, sc):
     return woorden
 
 
-def ondertitels(woorden, pad, groten=()):
+def ondertitels(woorden, pad, groten=(), stijl='woord'):
     """Eén woord tegelijk, wit, midden in beeld (zoals de bouw-video's)."""
     kop = ('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n'
            'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, '
            'Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, '
            'MarginL, MarginR, MarginV, Encoding\n'
            'Style: W,Inter Display SemiBold,64,&H00FFFFFF,&H00FFFFFF,&H64000000,&H82000000,0,0,0,0,100,100,0,0,1,2.5,3,5,60,60,0,1\n'
+           'Style: P,Inter Display Black,86,&H00FFFFFF,&H00FFFFFF,&H00180E08,&H8C000000,0,0,0,0,100,100,0,0,1,7,4,5,50,50,0,1\n'
            'Style: G,Inter Display Black,150,&H0090E8FF,&H0090E8FF,&H00203040,&H96000000,0,0,0,0,100,100,-2,0,1,6,5,5,40,40,0,1\n\n'
            '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n')
 
@@ -165,6 +166,34 @@ def ondertitels(woorden, pad, groten=()):
         m, s = divmod(r, 60)
         return f'{int(h)}:{int(m):02d}:{s:05.2f}'
     regels = []
+    if stijl == 'pop':
+        # groepjes van max 3 woorden, het gesproken woord geel-oranje (zoals virale 3D-Shorts)
+        groepen, g = [], []
+        for w in woorden:
+            if not w['w'].strip(' ,.?!'):
+                continue
+            g.append(w)
+            if len(g) == 3 or w['w'].rstrip()[-1:] in ',.?!':
+                groepen.append(g)
+                g = []
+        if g:
+            groepen.append(g)
+        for gi, g in enumerate(groepen):
+            einde_g = min(groepen[gi + 1][0]['start'] if gi + 1 < len(groepen) else g[-1]['end'] + 0.4,
+                          g[-1]['end'] + 0.45)
+            for k, w in enumerate(g):
+                a = w['start']
+                b = g[k + 1]['start'] if k + 1 < len(g) else einde_g
+                delen = []
+                for j, x in enumerate(g):
+                    woord = x['w'].strip(' ,')
+                    if j == k:
+                        delen.append('{\\c&H2EC8FF&\\fscx108\\fscy108}' + woord + '{\\c&HFFFFFF&\\fscx100\\fscy100}')
+                    else:
+                        delen.append(woord)
+                pop = '\\fscx85\\fscy85\\t(0,90,\\fscx100\\fscy100)' if k == 0 else ''
+                regels.append(f'Dialogue: 0,{at(a)},{at(b)},P,,0,0,0,,{{\\pos(540,1230){pop}}}' + ' '.join(delen))
+        woorden = []
     for i, w in enumerate(woorden):
         eind = woorden[i + 1]['start'] if i + 1 < len(woorden) else w['end'] + 0.4
         eind = min(eind, w['end'] + 0.35)
@@ -222,7 +251,7 @@ def main():
         ass = tmp / 'subs.ass'
         groten = [(tijden[i][0] + 0.15, grenzen[i][1] - 0.05, shot['groot'])
                   for i, shot in enumerate(sc['shots']) if shot.get('groot')]
-        ondertitels(woorden, ass, groten)
+        ondertitels(woorden, ass, groten, sc.get('ondertitels', 'woord'))
 
         x = np.interp(np.arange(int(len(audio) * SR / sr)) * sr / SR, np.arange(len(audio)), audio).astype(np.float32)
         n = int(totaal * SR)
