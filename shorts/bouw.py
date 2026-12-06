@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""
+Monteer een "bouw het op"-Short uit losse clips (bijv. uit Higgsfield).
+
+  python3 shorts/bouw.py shorts/grandcanyon          # map met script.json en clips/
+  python3 shorts/bouw.py shorts/grandcanyon --prompts   # toon alleen de prompts per shot
+
+Clips heten clips/01.mp4, clips/02.mp4, ... (mp4/mov/webm). Ontbreekt er een, dan
+komt er een placeholder in beeld met het shotnummer (handig als proefversie).
+Per shot wordt de clip precies op de lengte van de gesproken zin gezet.
+"""
+import argparse
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+W, H, FPS, SR = 1080, 1920, 30, 48000
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f'ffmpeg-fout:\n{r.stderr[-1500:]}')
+    return r
+
+
+def duur(pad):
+    r = run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(pad)])
+    return float(r.stdout.strip())
+
+
+def zoek_clip(map_, i):
+    for ext in ('mp4', 'mov', 'webm', 'mkv'):
+        for naam in (f'{i:02d}.{ext}', f'{i}.{ext}'):
+            p = map_ / naam
+            if p.exists():
+                return p
+    return None
+
+
+def stem_en_tijden(sc):
+    from stem import spreek
+    stukken, tijden, t = [], [], 0.25
+    sr = 24000
+    for shot in sc['shots']:
+        s, sr = spreek(shot['tekst'], stem=sc.get('stem', 'am_michael'), snelheid=sc.get('snelheid', 1.0))
+        nz = np.where(np.abs(s) > 0.01)[0]
+        if len(nz):
+            s = s[max(0, nz[0] - 600):nz[-1] + 1500]
+        tijden.append((t, t + len(s) / sr))
+        stukken.append((t, s))
+        t += len(s) / sr + sc.get('pauze', 0.3)
+    totaal = t + sc.get('slot', 1.8)
+    audio = np.zeros(int(totaal * sr) + sr, np.float32)
+    for start, s in stukken:
+        audio[int(start * sr):int(start * sr) + len(s)] += s
+    return audio, sr, tijden, totaal
+
+
+def zachte_muziek(dur):
+    """Rustig, warm akkoordenbed (geen copyright-gedoe)."""
+    t = np.arange(int(dur * SR)) / SR
+    akkoorden = [(146.8, 220.0, 293.7, 370.0), (130.8, 196.0, 261.6, 329.6),
+                 (110.0, 164.8, 220.0, 277.2), (123.5, 185.0, 246.9, 311.1)]
+    lengte = 4.0
+    out = np.zeros_like(t)
+    for k in range(int(dur / lengte) + 1):
+        ak = akkoorden[k % 4]
+        a, b = k * lengte, (k + 1) * lengte + 1.0
+        m = (t >= a) & (t < b)
+        tt = t[m] - a
+        env = np.minimum(tt / 1.2, 1) * np.minimum((b - a - tt) / 1.2, 1)
+        for f in ak:
+            out[m] += np.sin(2 * np.pi * f * tt) * env * 0.05 + np.sin(2 * np.pi * f * 2.003 * tt) * env * 0.012
+    # zacht pluk-motiefje
+    for k in range(int(dur / 1.0)):
+        f = [587.3, 659.3, 740.0, 880.0][(k * 3) % 4]
+        i = int(k * 1.0 * SR)
+        n = int(0.8 * SR)
+        tt = np.arange(n) / SR
+        out[i:i + n] += np.sin(2 * np.pi * f * tt) * np.exp(-tt * 5) * 0.03 * (k % 2 == 0)
+    return out.astype(np.float32)
+
+
+def maak_segment(clip, lengte, uit, nr, prompt):
+    vf_basis = f'scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={FPS}'
+    if clip:
+        d = duur(clip)
+        tempo = 1.0
+        if d < lengte:
+            tempo = min(lengte / d, 1.6)           # iets vertragen, rest: laatste beeld vasthouden
+        vf = f'setpts={tempo:.4f}*PTS,{vf_basis},tpad=stop_mode=clone:stop_duration={lengte}'
+        cmd = ['ffmpeg', '-y', '-i', str(clip), '-an', '-vf', vf, '-t', f'{lengte:.3f}']
+    else:
+        tekst = f'SHOT {nr}'
+        vf = (f"drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='{tekst}':"
+              f"fontsize=110:fontcolor=white@0.85:x=(w-tw)/2:y=h*0.30")
+        cmd = ['ffmpeg', '-y', '-f', 'lavfi', '-i', f'color=c=0x3d6b8f:s={W}x{H}:d={lengte:.3f}:r={FPS}',
+               '-vf', vf]
+    cmd += ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', str(FPS), str(uit)]
+    run(cmd)
+
+
+def ondertitels(woorden, pad):
+    """Eén woord tegelijk, wit, midden in beeld (zoals de bouw-video's)."""
+    kop = ('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n'
+           'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, '
+           'Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, '
+           'MarginL, MarginR, MarginV, Encoding\n'
+           'Style: W,Inter Display SemiBold,64,&H00FFFFFF,&H00FFFFFF,&H64000000,&H82000000,0,0,0,0,100,100,0,0,1,2.5,3,5,60,60,0,1\n\n'
+           '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n')
+
+    def at(t):
+        h, r = divmod(max(t, 0), 3600)
+        m, s = divmod(r, 60)
+        return f'{int(h)}:{int(m):02d}:{s:05.2f}'
+    regels = []
+    for i, w in enumerate(woorden):
+        eind = woorden[i + 1]['start'] if i + 1 < len(woorden) else w['end'] + 0.4
+        eind = min(eind, w['end'] + 0.35)
+        woord = w['w'].strip(' ,.')
+        if woord:
+            regels.append(f'Dialogue: 0,{at(w["start"])},{at(eind)},W,,0,0,0,,{{\\pos(540,1010)}}{woord}')
+    Path(pad).write_text(kop + '\n'.join(regels) + '\n', encoding='utf-8')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('map')
+    ap.add_argument('--prompts', action='store_true')
+    a = ap.parse_args()
+    map_ = Path(a.map)
+    sc = json.loads((map_ / 'script.json').read_text(encoding='utf-8'))
+    if a.prompts:
+        for i, s in enumerate(sc['shots'], 1):
+            print(f"\n--- SHOT {i:02d}  ({s['tekst']})\n{s['prompt']}, {sc['stijl']}")
+        return
+    import soundfile as sf
+    import shorts
+    print('Voice-over...')
+    audio, sr, tijden, totaal = stem_en_tijden(sc)
+    print(f'  lengte {totaal:.1f}s')
+    uit = Path(__file__).parent / 'uit' / f'{map_.name}.mp4'
+    uit.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        stem_wav = tmp / 'stem.wav'
+        sf.write(stem_wav, audio, sr)
+        # segmenten: elk shot loopt tot het begin van de volgende zin
+        lijst = []
+        ontbreekt = []
+        for i, shot in enumerate(sc['shots'], 1):
+            start = 0 if i == 1 else tijden[i - 1][0] - 0.12
+            eind = tijden[i][0] - 0.12 if i < len(tijden) else totaal
+            clip = zoek_clip(map_ / 'clips', i)
+            if not clip:
+                ontbreekt.append(i)
+            seg = tmp / f'seg{i:02d}.mp4'
+            maak_segment(clip, eind - start, seg, i, shot['prompt'])
+            lijst.append(seg)
+        (tmp / 'lijst.txt').write_text(''.join(f"file '{p}'\n" for p in lijst))
+        beeld = tmp / 'beeld.mp4'
+        run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', str(tmp / 'lijst.txt'), '-c', 'copy', str(beeld)])
+
+        print('Ondertitels...')
+        woorden = shorts.transcribeer(stem_wav, 'en')
+        ass = tmp / 'subs.ass'
+        ondertitels(woorden, ass)
+
+        x = np.interp(np.arange(int(len(audio) * SR / sr)) * sr / SR, np.arange(len(audio)), audio).astype(np.float32)
+        n = int(totaal * SR)
+        stem48 = np.zeros(n, np.float32)
+        stem48[:min(n, len(x))] = x[:n]
+        muz = zachte_muziek(totaal)[:n]
+        env = np.convolve(np.abs(stem48), np.ones(SR // 4) / (SR // 4), 'same')
+        mix = stem48 + muz * (1 - 0.5 * np.clip(env * 12, 0, 1))
+        mix[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))
+        wav = tmp / 'mix.wav'
+        sf.write(wav, np.stack([mix, mix], 1), SR)
+
+        run(['ffmpeg', '-y', '-i', str(beeld), '-i', str(wav), '-vf', f'ass={ass}',
+             '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
+             '-af', 'loudnorm=I=-14:TP=-1.5', '-c:a', 'aac', '-b:a', '192k', '-shortest',
+             '-movflags', '+faststart', str(uit)])
+    print(f'✓ klaar: {uit}')
+    if ontbreekt:
+        print(f'  (placeholder voor shot {", ".join(map(str, ontbreekt))}: zet clips in {map_ / "clips"})')
+
+
+if __name__ == '__main__':
+    main()
