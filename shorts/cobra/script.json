@@ -10,68 +10,97 @@
     {
       "tekst": "This hiker is deep in the jungle. The nearest hospital? Five hours away.",
       "prompt": "High aerial view following a male hiker in a khaki shirt, olive shorts, brown hiking boots and a red backpack walking alone along a narrow muddy trail through huge rainforest trees, camera slowly descends behind him",
-      "sfx": ["jungle"]
+      "sfx": [
+        "jungle"
+      ],
+      "groot": "5 HOURS"
     },
     {
       "tekst": "But he doesn't see what's lying across the path.",
       "prompt": "Low close view of the muddy rainforest trail covered in fallen leaves, a long olive-brown snake with pale bands lying half hidden across the path, the hiker's boots stepping into frame in the background, camera slowly pushes in",
-      "sfx": ["jungle", "ritsel"]
+      "sfx": [
+        "jungle",
+        "ritsel"
+      ]
     },
     {
       "tekst": "This is a king cobra. The longest venomous snake on Earth. Up to five and a half meters.",
       "groot": "5.5 METERS",
       "prompt": "A huge king cobra rearing up tall with its hood spread, head at the height of a man's chest, olive-brown scales with pale bands, facing the hiker in a khaki shirt and red backpack who freezes on the rainforest trail, camera slowly orbits around them",
-      "sfx": ["sis"]
+      "sfx": [
+        "sis"
+      ]
     },
     {
       "tekst": "It strikes once... and injects enough venom to kill twenty people. Or an elephant.",
       "groot": "20 PEOPLE",
       "prompt": "Fast motion: the king cobra lunges forward toward the hiker's lower leg, the hiker in a khaki shirt and olive shorts jumps back in shock, leaves flying up from the trail, then the snake retreats into the undergrowth, dramatic slow motion",
-      "sfx": ["woosh", "klap"]
+      "sfx": [
+        "woosh",
+        "klap"
+      ]
     },
     {
       "tekst": "Minute one. A burning pain shoots up his leg, and it starts to swell.",
       "groot": "1 MIN",
       "prompt": "The hiker in a khaki shirt and red backpack sitting on a fallen log on the rainforest trail, clutching his lower leg with both hands, face tense with pain, two small red marks and mild swelling on his calf, camera slowly pushes in",
-      "sfx": ["hart"]
+      "sfx": [
+        "hart"
+      ]
     },
     {
       "tekst": "Minute fifteen. The venom hits his nerves. His eyelids droop... and he starts seeing double.",
       "groot": "15 MIN",
       "prompt": "The hiker in a khaki shirt and red backpack stumbling along the rainforest trail, dizzy, one hand against a tree trunk, eyelids heavy, slightly blurred dreamy view, camera slowly sways",
-      "sfx": ["hart"]
+      "sfx": [
+        "hart"
+      ]
     },
     {
       "tekst": "Here's why. The venom blocks the signal between his nerves and his muscles. His brain says move... but nothing listens.",
       "prompt": "Transparent medical 3D visualization of a human body walking, glowing blue nerves running down the arms and legs, bright signals traveling along the nerves and turning red and stopping where they meet the muscles, dark background, camera slowly orbits",
-      "sfx": ["zoem"]
+      "sfx": [
+        "zoem"
+      ]
     },
     {
       "tekst": "Minute thirty. He can't swallow. He can barely speak.",
       "groot": "30 MIN",
       "prompt": "The exhausted hiker in a khaki shirt sitting slumped against the base of a giant rainforest tree, red backpack beside him, head tilted, struggling, mist drifting through the trees, camera slowly pulls back",
-      "sfx": ["hart", "jungle"]
+      "sfx": [
+        "hart",
+        "jungle"
+      ]
     },
     {
       "tekst": "Then the paralysis reaches the muscles he needs to breathe.",
       "prompt": "Transparent medical 3D visualization of a human chest with glowing lungs and the diaphragm muscle below them, the lungs slowly inflating less and less until they almost stop, the diaphragm turning red, dark background, slow push in",
-      "sfx": ["adem"]
+      "sfx": [
+        "adem"
+      ]
     },
     {
       "tekst": "And here's the scary part. He's still awake. His heart is still beating. But his lungs stop moving. In a bad bite, it can be over in less than an hour.",
       "prompt": "High aerial view rising slowly above the hiker in a khaki shirt lying still on the rainforest trail next to his red backpack, giant trees all around, mist, the camera rises up through the canopy",
-      "sfx": ["hart_stop"]
+      "sfx": [
+        "hart_stop"
+      ]
     },
     {
       "tekst": "Unless he gets help in time. Antivenom, and a machine that breathes for him until the venom wears off.",
       "groot": "ANTIVENOM",
       "prompt": "A rescue helicopter flying low over the rainforest canopy at sunrise, then a bright modern hospital room with the hiker in a bed connected to a ventilator, doctors around him, calm, camera slowly glides",
-      "sfx": ["heli"]
+      "sfx": [
+        "heli"
+      ]
     },
     {
       "tekst": "The good news? King cobras are shy. Most of the time, they just want you to walk away.",
       "prompt": "The king cobra calmly slithering away into thick green rainforest undergrowth, sunlight beams through the canopy, camera rises high above the endless jungle",
-      "sfx": ["jungle", "finale"]
+      "sfx": [
+        "jungle",
+        "finale"
+      ]
     }
   ]
 }
