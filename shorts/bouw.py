@@ -49,7 +49,8 @@ def stem_en_tijden(sc):
     stukken, tijden, t = [], [], 0.25
     sr = 24000
     for shot in sc['shots']:
-        s, sr = spreek(shot['tekst'], stem=sc.get('stem', 'am_michael'), snelheid=sc.get('snelheid', 1.0))
+        s, sr = spreek(shot['tekst'], stem=shot.get('stem', sc.get('stem', 'am_michael')),
+                       snelheid=shot.get('snelheid', sc.get('snelheid', 1.0)))
         nz = np.where(np.abs(s) > 0.01)[0]
         if len(nz):
             s = s[max(0, nz[0] - 600):nz[-1] + 1500]
@@ -127,6 +128,28 @@ def maak_segment(clip, lengte, uit, nr, prompt):
     run(cmd)
 
 
+def verbeter_spelling(woorden, sc):
+    """Zet elk herkend woord om naar de spelling uit het script (bijv. 'Kyron' -> 'Kyran')."""
+    import difflib
+    import re
+    script = {}
+    for shot in sc['shots']:
+        for w in re.findall(r"[A-Za-z0-9'.-]+", shot['tekst']):
+            k = re.sub(r'[^a-z0-9]', '', w.lower())
+            if k:
+                script.setdefault(k, w.strip('.'))
+    for w in woorden:
+        kern = w['w'].strip()
+        k = re.sub(r'[^a-z0-9]', '', kern.lower())
+        if not k or k in script:
+            continue
+        m = difflib.get_close_matches(k, list(script), n=1, cutoff=0.7)
+        if m:
+            eind = re.findall(r'[^A-Za-z0-9]*$', kern)[0]
+            w['w'] = ' ' + script[m[0]] + eind
+    return woorden
+
+
 def ondertitels(woorden, pad, groten=()):
     """Eén woord tegelijk, wit, midden in beeld (zoals de bouw-video's)."""
     kop = ('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n'
@@ -195,7 +218,7 @@ def main():
         run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', str(tmp / 'lijst.txt'), '-c', 'copy', str(beeld)])
 
         print('Ondertitels...')
-        woorden = shorts.transcribeer(stem_wav, 'en')
+        woorden = verbeter_spelling(shorts.transcribeer(stem_wav, 'en'), sc)
         ass = tmp / 'subs.ass'
         groten = [(tijden[i][0] + 0.15, grenzen[i][1] - 0.05, shot['groot'])
                   for i, shot in enumerate(sc['shots']) if shot.get('groot')]

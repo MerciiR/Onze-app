@@ -1,0 +1,118 @@
+{
+  "titel": "Don't touch that: Kyran vs. the Persians",
+  "stem": "am_michael",
+  "snelheid": 1.08,
+  "pauze": 0.2,
+  "muziek": "spanning",
+  "shots": [
+    {
+      "tekst": "This is Kyran. In his shed, there's a machine with one big red button. Every part of him is saying: don't touch that.",
+      "sfx": [
+        "zoem"
+      ]
+    },
+    {
+      "tekst": "He touches it.",
+      "sfx": [
+        "zoem",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "Athens, around four hundred thirty B.C. On the hill, the brand new Parthenon. And it's not white... it's painted in bright colors.",
+      "groot": "ATHENS, 430 BC",
+      "sfx": [
+        "mensen",
+        "wind"
+      ]
+    },
+    {
+      "tekst": "This barefoot guy, asking everyone annoying questions? That's Socrates. And he's also a battle-hardened soldier.",
+      "sfx": [
+        "mensen"
+      ]
+    },
+    {
+      "tekst": "Your shield covers your left side... and the man next to you. Never drop it.",
+      "stem": "bm_george",
+      "snelheid": 0.98,
+      "sfx": [
+        "mensen",
+        "ritsel@0.3"
+      ]
+    },
+    {
+      "tekst": "Then the machine glitches. Fifty years further back.",
+      "groot": "480 BC",
+      "sfx": [
+        "zoem",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "Thermopylae. A pass so narrow, a few thousand Greeks can block the biggest army on Earth.",
+      "groot": "THERMOPYLAE",
+      "sfx": [
+        "wind",
+        "mensen",
+        "onthulling@5.42"
+      ]
+    },
+    {
+      "tekst": "The Persians fire so many arrows, they block out the sun.",
+      "sfx": [
+        "wind",
+        "storm@1.43"
+      ]
+    },
+    {
+      "tekst": "Good. Then we fight in the shade.",
+      "stem": "am_fenrir",
+      "snelheid": 0.95,
+      "sfx": [
+        "storm",
+        "klap@0.2"
+      ]
+    },
+    {
+      "tekst": "Kyran remembers Socrates. Shield up. Close the gap.",
+      "sfx": [
+        "storm",
+        "klap@1.91",
+        "klap@2.73",
+        "hart"
+      ]
+    },
+    {
+      "tekst": "Then the Persian elite charge. The Immortals. One hit knocks him down...",
+      "groot": "THE IMMORTALS",
+      "sfx": [
+        "mensen",
+        "woosh@3.15",
+        "klap@3.15",
+        "hart"
+      ]
+    },
+    {
+      "tekst": "and there, half buried in the dust, is the button. He slams it.",
+      "sfx": [
+        "hart",
+        "adem",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "Back in his shed. Alive. Holding a real Spartan shield.",
+      "sfx": [
+        "finale@-1.0"
+      ]
+    },
+    {
+      "tekst": "The Spartans held that pass for three days. Would you have stayed?",
+      "groot": "DON'T TOUCH THAT",
+      "sfx": [
+        "zoem"
+      ]
+    }
+  ]
+}
