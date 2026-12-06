@@ -88,6 +88,26 @@ def zachte_muziek(dur):
     return out.astype(np.float32)
 
 
+def spannende_muziek(dur):
+    """Donkere, gespannen drone met een tikkende puls (voor eng/serieus)."""
+    t = np.arange(int(dur * SR)) / SR
+    out = np.zeros_like(t)
+    for f, a in ((55.0, 0.06), (82.4, 0.035), (110.0, 0.025), (130.8, 0.018)):
+        out += np.sin(2 * np.pi * f * t + np.sin(2 * np.pi * 0.07 * t)) * a
+    out *= 0.75 + 0.25 * np.sin(2 * np.pi * 0.11 * t)
+    puls = np.zeros_like(t)
+    n = int(0.12 * SR)
+    tt = np.arange(n) / SR
+    tik = np.sin(2 * np.pi * 880 * tt) * np.exp(-tt * 60) * 0.03
+    for k in range(int(dur / 0.5)):
+        i = int(k * 0.5 * SR)
+        puls[i:i + n] += tik[:len(puls) - i] * (1.0 if k % 2 == 0 else 0.5)
+    groei = np.minimum(t / max(dur, 1), 1)
+    out = out * (0.7 + 0.5 * groei) + puls * (0.4 + 0.8 * groei)
+    out[:int(1.5 * SR)] *= np.linspace(0, 1, int(1.5 * SR))
+    return out.astype(np.float32)
+
+
 def maak_segment(clip, lengte, uit, nr, prompt):
     vf_basis = f'scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={FPS}'
     if clip:
@@ -107,13 +127,14 @@ def maak_segment(clip, lengte, uit, nr, prompt):
     run(cmd)
 
 
-def ondertitels(woorden, pad):
+def ondertitels(woorden, pad, groten=()):
     """Eén woord tegelijk, wit, midden in beeld (zoals de bouw-video's)."""
     kop = ('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n'
            'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, '
            'Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, '
            'MarginL, MarginR, MarginV, Encoding\n'
-           'Style: W,Inter Display SemiBold,64,&H00FFFFFF,&H00FFFFFF,&H64000000,&H82000000,0,0,0,0,100,100,0,0,1,2.5,3,5,60,60,0,1\n\n'
+           'Style: W,Inter Display SemiBold,64,&H00FFFFFF,&H00FFFFFF,&H64000000,&H82000000,0,0,0,0,100,100,0,0,1,2.5,3,5,60,60,0,1\n'
+           'Style: G,Inter Display Black,150,&H0090E8FF,&H0090E8FF,&H00203040,&H96000000,0,0,0,0,100,100,-2,0,1,6,5,5,40,40,0,1\n\n'
            '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n')
 
     def at(t):
@@ -127,6 +148,9 @@ def ondertitels(woorden, pad):
         woord = w['w'].strip(' ,.')
         if woord:
             regels.append(f'Dialogue: 0,{at(w["start"])},{at(eind)},W,,0,0,0,,{{\\pos(540,1010)}}{woord}')
+    for a, b, tekst in groten:
+        regels.append(f'Dialogue: 1,{at(a)},{at(b)},G,,0,0,0,,{{\\pos(540,420)\\fad(80,200)'
+                      f'\\fscx40\\fscy40\\t(0,180,\\fscx108\\fscy108)\\t(180,300,\\fscx100\\fscy100)}}{tekst}')
     Path(pad).write_text(kop + '\n'.join(regels) + '\n', encoding='utf-8')
 
 
@@ -155,12 +179,14 @@ def main():
         # segmenten: elk shot loopt tot het begin van de volgende zin
         lijst = []
         ontbreekt = []
+        grenzen = []
         for i, shot in enumerate(sc['shots'], 1):
             start = 0 if i == 1 else tijden[i - 1][0] - 0.12
             eind = tijden[i][0] - 0.12 if i < len(tijden) else totaal
             clip = zoek_clip(map_ / 'clips', i)
             if not clip:
                 ontbreekt.append(i)
+            grenzen.append((start, eind))
             seg = tmp / f'seg{i:02d}.mp4'
             maak_segment(clip, eind - start, seg, i, shot['prompt'])
             lijst.append(seg)
@@ -171,15 +197,21 @@ def main():
         print('Ondertitels...')
         woorden = shorts.transcribeer(stem_wav, 'en')
         ass = tmp / 'subs.ass'
-        ondertitels(woorden, ass)
+        groten = [(tijden[i][0] + 0.15, grenzen[i][1] - 0.05, shot['groot'])
+                  for i, shot in enumerate(sc['shots']) if shot.get('groot')]
+        ondertitels(woorden, ass, groten)
 
         x = np.interp(np.arange(int(len(audio) * SR / sr)) * sr / SR, np.arange(len(audio)), audio).astype(np.float32)
         n = int(totaal * SR)
         stem48 = np.zeros(n, np.float32)
         stem48[:min(n, len(x))] = x[:n]
-        muz = zachte_muziek(totaal)[:n]
+        muz = (spannende_muziek if sc.get('muziek') == 'spanning' else zachte_muziek)(totaal)[:n]
+        from sfx import spoor
+        fx = spoor(sc['shots'], grenzen, totaal)[:n] * sc.get('sfx_volume', 1.0)
         env = np.convolve(np.abs(stem48), np.ones(SR // 4) / (SR // 4), 'same')
-        mix = stem48 + muz * (1 - 0.5 * np.clip(env * 12, 0, 1))
+        duik = 1 - 0.5 * np.clip(env * 12, 0, 1)
+        mix = stem48 + muz * duik + fx * (0.55 + 0.45 * duik)
+        mix /= max(1.0, np.abs(mix).max() / 0.95)
         mix[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))
         wav = tmp / 'mix.wav'
         sf.write(wav, np.stack([mix, mix], 1), SR)
