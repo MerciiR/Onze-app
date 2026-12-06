@@ -190,11 +190,80 @@ def mensen(d):
     return _fade((x / (np.abs(x).max() + 1e-9) * mod * 0.12).astype(np.float32), 0.6, 0.6)
 
 
+def zap(d=1.1):
+    """Tijdsprong: oplopende zoem + elektrische knetter + boem."""
+    t = _t(d)
+    f = 80 * (1 + 25 * (t / d) ** 2)
+    sweep = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.18 * np.minimum(t / 0.05, 1)
+    knetter = _bp(_ruis(d), 2000, 9000) * (_rng.random(len(t)) > 0.97) * 0.6
+    y = sweep + knetter * 0.4
+    y *= np.clip((d - t) / 0.15, 0, 1)
+    return (y + np.pad(klap(0.5), (int((d - 0.35) * SR), 0))[:len(t)] * 0.9).astype(np.float32)
+
+
+def golven(d):
+    t = _t(d)
+    x = _lp(_ruis(d), 0.985)
+    golf = 0.35 + 0.65 * (0.5 + 0.5 * np.sin(2 * np.pi * t / 4.5)) ** 3
+    y = x / (np.abs(x).max() + 1e-9) * golf * 0.3
+    return _fade((y + jungle(d) * 0.3).astype(np.float32), 0.6, 0.6)
+
+
+def klik(d=0.35):
+    t = _t(d)
+    a = _bp(_ruis(d), 2000, 8000) * np.exp(-t * 120)
+    b = np.roll(_bp(_ruis(d), 1500, 6000) * np.exp(-t * 90), int(0.07 * SR))
+    return ((a + b * 0.8) * 0.6).astype(np.float32)
+
+
+def brul(d=1.8):
+    t = _t(d)
+    f0 = 70 + 25 * np.sin(2 * np.pi * 3 * t)
+    toon = np.sign(np.sin(2 * np.pi * np.cumsum(f0) / SR)) * 0.5
+    ruw = _lp(_ruis(d), 0.9)
+    y = _lp((toon * 0.6 + ruw * 0.8).astype(np.float32), 0.8)
+    env = np.minimum(t / 0.2, 1) * np.clip((d - t) / 0.7, 0, 1)
+    return (y / (np.abs(y).max() + 1e-9) * env * 0.55).astype(np.float32)
+
+
+def vuur(d):
+    x = _lp(_ruis(d), 0.97) * 0.5
+    kn = np.zeros(int(d * SR), np.float32)
+    for _ in range(int(d * 25)):
+        i = _rng.integers(0, max(len(kn) - 600, 1))
+        n = 400
+        kn[i:i + n] += _bp(_ruis(n / SR), 1500, 7000) * np.exp(-np.arange(n) / 60) * _rng.uniform(0.2, 0.6)
+    y = x / (np.abs(x).max() + 1e-9) * 0.25 + kn
+    return _fade(y.astype(np.float32), 0.8, 0.5)
+
+
+def lava(d):
+    t = _t(d)
+    rommel = _lp(_ruis(d), 0.997)
+    rommel = rommel / (np.abs(rommel).max() + 1e-9) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.3 * t))
+    bubbels = np.zeros_like(t)
+    for _ in range(int(d * 3)):
+        i = _rng.integers(0, max(len(t) - 9000, 1))
+        n = 9000
+        tt = np.arange(n) / SR
+        bubbels[i:i + n] += np.sin(2 * np.pi * (60 + 200 * tt) * tt) * np.exp(-tt * 12) * 0.4
+    return _fade(((rommel * 0.4 + bubbels) * 0.6).astype(np.float32), 0.5, 0.8)
+
+
+def storm(d):
+    x = _bp(_ruis(d), 300, 3000)
+    t = _t(d)
+    mod = 0.5 + 0.5 * np.sin(2 * np.pi * 0.23 * t) * np.sin(2 * np.pi * 0.11 * t + 1)
+    return _fade((x / (np.abs(x).max() + 1e-9) * (0.15 + 0.2 * mod)).astype(np.float32), 0.8, 0.8)
+
+
 # effecten die de hele shot duren vs. korte accenten aan het begin
 DOORLOPEND = {'wind': wind, 'jungle': jungle, 'hart': hart, 'hart_stop': hart_stop, 'adem': adem,
-              'zoem': zoem, 'heli': heli, 'hoeven': hoeven, 'mensen': mensen}
+              'zoem': zoem, 'heli': heli, 'hoeven': hoeven, 'mensen': mensen,
+              'golven': golven, 'vuur': vuur, 'lava': lava, 'storm': storm}
 ACCENT = {'ritsel': (ritsel, 0.6), 'sis': (sis, 0.2), 'woosh': (woosh, 0.1), 'klap': (klap, 0.55),
-          'onthulling': (onthulling, -1.6), 'finale': (finale, -0.4), 'fluit': (fluit, 0.3)}
+          'onthulling': (onthulling, -1.6), 'finale': (finale, -0.4), 'fluit': (fluit, 0.3),
+          'zap': (zap, 0.0), 'klik': (klik, 0.0), 'brul': (brul, 0.0)}
 
 
 def spoor(shots, grenzen, totaal):
@@ -209,6 +278,15 @@ def spoor(shots, grenzen, totaal):
 
     for k, (shot, (a, b)) in enumerate(zip(shots, grenzen)):
         for naam in shot.get('sfx', []):
+            if '@' in naam:                      # naam@sec: vanaf begin (>=0) of vanaf eind (<0)
+                naam, o = naam.split('@')
+                o = float(o)
+                start = a + o if o >= 0 else b + o
+                if naam in DOORLOPEND:
+                    leg(_fade(DOORLOPEND[naam](max(b - start + 0.4, 0.3)), 0.1, 0.4), start)
+                elif naam in ACCENT:
+                    leg(ACCENT[naam][0](), start)
+                continue
             if naam in DOORLOPEND:
                 leg(_fade(DOORLOPEND[naam](b - a + 0.4), 0.15, 0.4), a)
             elif naam in ACCENT:

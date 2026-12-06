@@ -478,7 +478,8 @@ def persoon(ctx, x, y, s, p, kijk=1, kl=HIKER, rot=0.0, t=0.0):
         knie, enkel = lid(hip, a, a - k, 88, 86)
         d = i == 1
         lijn(ctx, hip, knie, 34, kl['huid_d'] if d else kl['huid'])
-        lijn(ctx, knie, enkel, 27, kl['huid_d'] if d else kl['huid'])
+        lijn(ctx, knie, enkel, 27 if not kl.get('lang') else 33,
+             (kl['broek_d'] if d else kl['broek']) if kl.get('lang') else (kl['huid_d'] if d else kl['huid']))
         m = (lerp(hip[0], knie[0], 0.8), lerp(hip[1], knie[1], 0.8))
         lijn(ctx, hip, m, 40, kl['broek_d'] if d else kl['broek'])
         sa = a - k
@@ -552,7 +553,7 @@ def persoon(ctx, x, y, s, p, kijk=1, kl=HIKER, rot=0.0, t=0.0):
     gz = p.get('gezicht', 'normaal')
     ctx.set_source_rgba(0.12, 0.08, 0.06, 1)
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
-    if gz in ('normaal', 'bang'):
+    if gz in ('normaal', 'bang', 'blij'):
         r = 5.5 if gz == 'bang' else 4.5
         ctx.set_source_rgba(1, 1, 1, 1) if gz == 'bang' else None
         if gz == 'bang':
@@ -561,7 +562,7 @@ def persoon(ctx, x, y, s, p, kijk=1, kl=HIKER, rot=0.0, t=0.0):
         ctx.set_source_rgba(0.12, 0.08, 0.06, 1)
         ellipse(ctx, 19, -6, r, r)
         ctx.fill()
-    elif gz == 'pijn':
+    elif gz in ('pijn', 'hijg'):
         ctx.set_line_width(3.5)
         ctx.move_to(12, -9)
         ctx.line_to(24, -5)
@@ -578,19 +579,28 @@ def persoon(ctx, x, y, s, p, kijk=1, kl=HIKER, rot=0.0, t=0.0):
             ctx.fill()
     ctx.set_source_rgba(0.12, 0.08, 0.06, 0.9)
     ctx.set_line_width(3.5)
-    if gz in ('normaal',):                         # wenkbrauw + mond
-        ctx.move_to(12, -16)
-        ctx.line_to(26, -15)
-        ctx.stroke()
-        ctx.move_to(18, 18)
-        ctx.line_to(28, 17)
-        ctx.stroke()
-    elif gz in ('pijn', 'bang'):
-        ctx.move_to(10, -20)
-        ctx.line_to(26, -14 if gz == 'pijn' else -21)
-        ctx.stroke()
+    wb = not kl.get('geen_wenkbrauw')
+    if gz in ('normaal', 'blij'):                  # wenkbrauw + mond
+        if wb:
+            ctx.move_to(12, -16 if gz == 'normaal' else -19)
+            ctx.line_to(26, -15 if gz == 'normaal' else -19)
+            ctx.stroke()
+        if gz == 'blij':
+            ctx.set_line_width(4)
+            ctx.move_to(12, 13)
+            ctx.curve_to(16, 24, 26, 24, 31, 12)
+            ctx.stroke()
+        else:
+            ctx.move_to(18, 18)
+            ctx.line_to(28, 17)
+            ctx.stroke()
+    elif gz in ('pijn', 'bang', 'hijg'):
+        if wb:
+            ctx.move_to(10, -20)
+            ctx.line_to(26, -14 if gz != 'bang' else -21)
+            ctx.stroke()
         ctx.set_source_rgba(0.35, 0.08, 0.08, 1)
-        ellipse(ctx, 23, 18, 7, 6 if gz == 'bang' else 4)
+        ellipse(ctx, 23, 18, 7 if gz != 'hijg' else 8, {'bang': 6, 'pijn': 4, 'hijg': 9}[gz])
         ctx.fill()
     else:
         ctx.move_to(19, 19)

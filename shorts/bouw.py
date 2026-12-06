@@ -188,7 +188,7 @@ def main():
                 ontbreekt.append(i)
             grenzen.append((start, eind))
             seg = tmp / f'seg{i:02d}.mp4'
-            maak_segment(clip, eind - start, seg, i, shot['prompt'])
+            maak_segment(clip, eind - start, seg, i, shot.get('prompt', ''))
             lijst.append(seg)
         (tmp / 'lijst.txt').write_text(''.join(f"file '{p}'\n" for p in lijst))
         beeld = tmp / 'beeld.mp4'

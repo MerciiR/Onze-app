@@ -1,0 +1,104 @@
+{
+  "titel": "Don't touch that: the time machine",
+  "stem": "am_michael",
+  "snelheid": 1.06,
+  "pauze": 0.22,
+  "muziek": "spanning",
+  "shots": [
+    {
+      "tekst": "This is Kyran. He's having a great day. Then he finds a strange machine, with one big red button.",
+      "sfx": [
+        "zoem"
+      ]
+    },
+    {
+      "tekst": "Don't touch that, Kyran. ... He touches it.",
+      "sfx": [
+        "zoem",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "Four hundred years back. An island in the Indian Ocean. And this is a dodo. Kyran takes a selfie. Good timing, because a few decades later, they're all gone.",
+      "groot": "400 YEARS AGO",
+      "sfx": [
+        "golven",
+        "klik@selfie",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "He presses again. Two thousand years back, right into a Roman army camp. They think he's a spy. A spear misses him by an inch... and he dives for the button.",
+      "groot": "2,000 YEARS AGO",
+      "sfx": [
+        "mensen",
+        "woosh@inch",
+        "klap@inch",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "Twenty thousand years back. The Ice Age. It's minus twenty, he's wearing a T-shirt... and a woolly mammoth does not like visitors.",
+      "groot": "20,000 YEARS AGO",
+      "sfx": [
+        "storm",
+        "brul@mammoth",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "Sixty-six million years. Dinosaurs! A T. rex is hunting... and that bright new star in the sky? That's the asteroid that's about to wipe them all out.",
+      "groot": "66 MILLION YEARS",
+      "sfx": [
+        "jungle",
+        "brul@rex",
+        "onthulling@asteroid",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "Three hundred million years. The air has so much oxygen, dragonflies grow as big as crows. One lightning strike... and the whole forest goes up in flames.",
+      "groot": "300 MILLION YEARS",
+      "sfx": [
+        "jungle",
+        "klap@lightning",
+        "vuur@lightning",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "Two and a half billion years. Now there's almost no oxygen at all. Kyran has about a minute before he passes out.",
+      "groot": "2.5 BILLION YEARS",
+      "sfx": [
+        "wind",
+        "adem",
+        "hart",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "With his last breath, he slams the button... Four and a half billion years. The Earth is one giant ocean of lava. And the Moon is way too close.",
+      "groot": "4.5 BILLION YEARS",
+      "sfx": [
+        "adem",
+        "zap@slams",
+        "lava@four",
+        "hart",
+        "zap@-0.15"
+      ]
+    },
+    {
+      "tekst": "Luckily, the machine has a home button. Kyran is back. No eyebrows... but he got a selfie with a dodo.",
+      "sfx": [
+        "finale@-1.2"
+      ]
+    },
+    {
+      "tekst": "So... how far back would you go?",
+      "groot": "DON'T TOUCH THAT",
+      "sfx": [
+        "zoem"
+      ]
+    }
+  ]
+}

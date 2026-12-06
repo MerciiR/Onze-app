@@ -10,3 +10,5 @@ __pycache__/
 shorts/modellen/
 shorts/cobra/clips/
 shorts/cobra/.tijden.json
+shorts/tijdmachine/clips/
+shorts/tijdmachine/.tijden.json
