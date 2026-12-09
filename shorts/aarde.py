@@ -235,7 +235,7 @@ TELLER = dict(soort='teller', huid=KL['huid_b'], shirt=KL['tuniek'], broek=KL['h
 def pop(c, x, y, s, st, p=None, t=0.0):
     """Verhaalboek-poppetje. y = voeten. Geeft wereldposities van handen terug."""
     q = dict(kijk=1, armen=((0.12, 0.15), (0.12, 0.15)), benen=(0.0, 0.0), mond='lach', ogen=(0.0, 0.0),
-             knip=0.0, wenk=0.0, bob=0.0, hoofd=0.0, zit=False, kniel=0.0)
+             knip=0.0, wenk=0.0, bob=0.0, hoofd=0.0, zit=False, kniel=0.0, krans=0.0, zweet=0.0, sterren=0.0)
     if p:
         q.update(p)
     kijk = q['kijk']
@@ -407,6 +407,41 @@ def _gezicht(c, st, q):
         c.move_to(-18, my + 4)
         c.curve_to(-6, my - 6, 6, my + 8, 18, my - 2)
         c.stroke()
+    if q['krans']:                                                   # lauwerkrans (held-intro)
+        for side in (-1, 1):
+            for k in range(6):
+                a = -PI / 2 + side * (0.35 + k * 0.28)
+                lx, ly = math.cos(a) * 100, math.sin(a) * 100 - 6
+                c.save()
+                c.translate(lx, ly)
+                c.rotate(a + side * 0.9)
+                ell(c, 0, 0, 26 * q['krans'], 11 * q['krans'])
+                om(c, KL['goud'] if k % 2 else hexc('#c99a30'), 4)
+                c.restore()
+    if q['zweet']:
+        z = q['zweet']
+        c.move_to(104, -60)
+        c.curve_to(96, -40, 92, -24, 104, -18)
+        c.curve_to(116, -24, 112, -40, 104, -60)
+        c.close_path()
+        c.save()
+        c.translate(0, 30 * (z % 1))
+        c.restore()
+        om(c, hexc('#9fd6ee'), 4)
+    if q['sterren']:
+        for k in range(4):
+            a = q['sterren'] * 4 + k * PI / 2
+            ster(c, math.cos(a) * 120, -120 + math.sin(a) * 34, 22)
+
+
+def ster(c, x, y, r, kl=None):
+    c.move_to(x, y - r)
+    for k in range(1, 10):
+        a = -PI / 2 + k * PI / 5
+        rr_ = r if k % 2 == 0 else r * 0.45
+        c.line_to(x + math.cos(a) * rr_, y + math.sin(a) * rr_)
+    c.close_path()
+    om(c, kl or KL['zon'], 4)
 
 
 def lopen(t, snel=1.0):
@@ -592,6 +627,7 @@ def _pharos(c, x, y, s):
 
 def _alexandrie(c):
     lucht(c, 1350)
+    zon(c, 860, 240, 60, 0.9)
     wolk(c, 120, 520, 1.0)
     wolk(c, 760, 400, 0.8)
     c.rectangle(0, 1250, W, 200)
@@ -661,6 +697,30 @@ def _plein(c):
         c.set_source_rgba(*KL['zand2'][:3], 0.55)
         c.fill()
     palm(c, 1000, 1240, 0.8, 0, 3)
+    # marktkraampje met gestreepte luifel + potten
+    c.rectangle(640, 1080, 26, 150)
+    om(c, KL['hout2'], 5)
+    c.rectangle(860, 1080, 26, 150)
+    om(c, KL['hout2'], 5)
+    for k in range(5):
+        c.move_to(620 + k * 54, 1060)
+        c.line_to(674 + k * 54, 1060)
+        c.line_to(674 + k * 54, 1110)
+        c.curve_to(660 + k * 54, 1125, 634 + k * 54, 1125, 620 + k * 54, 1110)
+        c.close_path()
+        om(c, KL['rood'] if k % 2 else KL['wit'], 5)
+    rr(c, 630, 1170, 270, 50, 8)
+    om(c, KL['hout'], 5)
+    for k, kl in enumerate((KL['goud'], KL['palm'], KL['rood'])):
+        ell(c, 690 + k * 70, 1160, 26, 18)
+        om(c, kl, 4)
+    for x, s_ in ((90, 1.0), (180, 0.8)):
+        c.move_to(x - 40 * s_, 1290)
+        c.curve_to(x - 60 * s_, 1220, x - 30 * s_, 1190, x - 20 * s_, 1180)
+        c.line_to(x + 20 * s_, 1180)
+        c.curve_to(x + 30 * s_, 1190, x + 60 * s_, 1220, x + 40 * s_, 1290)
+        c.close_path()
+        om(c, hexc('#c27a4a'), 5)
 
 
 def _bieb_binnen(c):
@@ -754,6 +814,288 @@ def _nijl(c):
         palm(c, 80 + k * 190, 1100 + (k % 2) * 20, 0.45, 0, k)
 
 
+# ------------------------------------------------------------------ wereldbol & effecten
+CONTINENTEN = [
+    ('#c8b26a', [(-17, 21), (-10, 30), (-5, 36), (10, 37), (20, 32), (32, 31), (35, 28), (43, 12), (51, 12), (42, -1),
+                 (40, -15), (35, -25), (20, -35), (18, -30), (12, -17), (9, -1), (9, 4), (-8, 4), (-15, 10)]),
+    ('#86a85a', [(-10, 36), (-9, 43), (-2, 44), (-5, 48), (2, 51), (8, 54), (10, 58), (5, 62), (15, 69), (28, 71),
+                 (40, 67), (45, 60), (40, 45), (28, 41), (26, 38), (22, 37), (15, 38), (12, 44), (8, 44), (3, 42),
+                 (-5, 36)]),
+    ('#9aa85e', [(28, 41), (36, 36), (35, 30), (44, 13), (52, 17), (60, 22), (67, 25), (73, 20), (77, 8), (80, 15),
+                 (88, 22), (92, 21), (98, 16), (103, 1), (105, 10), (109, 20), (121, 30), (122, 40), (130, 43),
+                 (141, 52), (160, 60), (180, 66), (170, 70), (140, 73), (100, 78), (70, 73), (60, 68), (45, 67),
+                 (40, 45)]),
+    ('#86a85a', [(-168, 66), (-160, 59), (-140, 60), (-125, 49), (-124, 40), (-117, 33), (-110, 23), (-105, 20),
+                 (-95, 16), (-87, 13), (-83, 9), (-77, 8), (-82, 10), (-87, 21), (-90, 21), (-97, 25), (-97, 28),
+                 (-90, 30), (-82, 25), (-80, 32), (-76, 38), (-70, 42), (-66, 45), (-60, 47), (-56, 52), (-62, 58),
+                 (-75, 62), (-80, 70), (-95, 72), (-120, 70), (-140, 70), (-160, 71)]),
+    ('#7fa356', [(-77, 8), (-72, 12), (-62, 10), (-50, 0), (-35, -6), (-39, -14), (-48, -26), (-58, -38), (-65, -41),
+                 (-68, -52), (-73, -50), (-71, -30), (-71, -18), (-81, -6), (-80, 0)]),
+    ('#c8a86a', [(114, -22), (122, -17), (130, -12), (137, -12), (142, -11), (146, -19), (153, -26), (150, -37),
+                 (141, -38), (130, -31), (115, -34)]),
+    ('#eef3ee', [(-55, 60), (-45, 60), (-20, 70), (-20, 80), (-60, 82), (-70, 76), (-55, 68)]),
+]
+WOLKEN = [(-30, 45), (10, 55), (60, 50), (95, 35), (150, 40), (-120, 45), (-60, -35), (20, -45), (80, -40),
+          (140, -10), (-150, 10), (-20, 5), (110, 5)]
+
+
+def _proj(lon, lat, lon0, lat0):
+    l, p = math.radians(lon), math.radians(lat)
+    l0, p0 = math.radians(lon0), math.radians(lat0)
+    x = math.cos(p) * math.sin(l - l0)
+    y = math.cos(p0) * math.sin(p) - math.sin(p0) * math.cos(p) * math.cos(l - l0)
+    z = math.sin(p0) * math.sin(p) + math.cos(p0) * math.cos(p) * math.cos(l - l0)
+    return x, -y, z
+
+
+def aarde_punt(lon, lat, cx, cy, R, lon0, lat0):
+    x, y, z = _proj(lon, lat, lon0, lat0)
+    return cx + x * R, cy + y * R, z
+
+
+def aarde_bol(c, cx, cy, R, lon0=25.0, lat0=18.0, gloed=1.0):
+    """Mooie, ronde aarde: oceaan-verloop, continenten (orthografisch), wolken, nachtkant, glans, atmosfeer."""
+    g = cairo.RadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.32)
+    g.add_color_stop_rgba(0, 0.6, 0.85, 1.0, 0.65 * gloed)
+    g.add_color_stop_rgba(1, 0.6, 0.85, 1.0, 0)
+    c.set_source(g)
+    c.arc(cx, cy, R * 1.32, 0, 2 * PI)
+    c.fill()
+    g = cairo.RadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.05, cx, cy, R)
+    g.add_color_stop_rgba(0, *hexc('#8fd0dc')[:3], 1)
+    g.add_color_stop_rgba(0.6, *hexc('#4d97b4')[:3], 1)
+    g.add_color_stop_rgba(1, *hexc('#2c6386')[:3], 1)
+    c.set_source(g)
+    c.arc(cx, cy, R, 0, 2 * PI)
+    c.fill()
+    c.save()
+    c.arc(cx, cy, R, 0, 2 * PI)
+    c.clip()
+    for kl, pts in CONTINENTEN:
+        dicht = []
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            for k in range(4):
+                f = k / 4
+                dicht.append((mix(a[0], b[0], f), mix(a[1], b[1], f)))
+        pr = [_proj(lo, la, lon0, lat0) for lo, la in dicht]
+        if max(p[2] for p in pr) < 0:
+            continue
+        for i, (x, y, z) in enumerate(pr):
+            if z < 0:
+                n = math.hypot(x, y) or 1
+                x, y = x / n, y / n
+            (c.move_to if i == 0 else c.line_to)(cx + x * R, cy + y * R)
+        c.close_path()
+        c.set_source_rgba(*hexc(kl))
+        c.fill_preserve()
+        c.set_source_rgba(*OM[:3], 0.8)
+        c.set_line_width(max(2.0, R / 110))
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.stroke()
+    for k, (lo, la) in enumerate(WOLKEN):
+        x, y, z = _proj(lo + 8 * math.sin(k), la, lon0 - 6, lat0)
+        if z > 0.05:
+            c.save()
+            c.translate(cx + x * R, cy + y * R)
+            c.scale(1, max(0.25, z))
+            ell(c, 0, 0, R * 0.16, R * 0.05)
+            ell(c, R * 0.08, -R * 0.03, R * 0.09, R * 0.045)
+            c.set_source_rgba(1, 1, 1, 0.55 * z)
+            c.fill()
+            c.restore()
+    g = cairo.LinearGradient(cx - R * 0.7, cy - R * 0.7, cx + R * 0.9, cy + R * 0.9)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0)
+    g.add_color_stop_rgba(0.55, 0.05, 0.05, 0.2, 0.0)
+    g.add_color_stop_rgba(1, 0.05, 0.04, 0.18, 0.6)
+    c.set_source(g)
+    c.paint()
+    g = cairo.RadialGradient(cx - R * 0.4, cy - R * 0.45, 0, cx - R * 0.4, cy - R * 0.45, R * 0.6)
+    g.add_color_stop_rgba(0, 1, 1, 1, 0.35)
+    g.add_color_stop_rgba(1, 1, 1, 1, 0)
+    c.set_source(g)
+    c.paint()
+    c.restore()
+    c.arc(cx, cy, R, 0, 2 * PI)
+    c.set_source_rgba(*OM)
+    c.set_line_width(max(4.0, R / 50))
+    c.stroke()
+
+
+def ruimte(c, u, seed=4):
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgba(0, *hexc('#1b1730')[:3], 1)
+    g.add_color_stop_rgba(1, *hexc('#3a2a3e')[:3], 1)
+    c.set_source(g)
+    c.paint()
+    rng = np.random.default_rng(seed)
+    for k in range(140):
+        x, y, r = rng.uniform(0, W), rng.uniform(0, H), rng.uniform(1.2, 3.6)
+        a = 0.45 + 0.55 * abs(math.sin(u * rng.uniform(1, 4) + k))
+        c.set_source_rgba(1, 0.96, 0.85, a)
+        c.arc(x, y, r, 0, 2 * PI)
+        c.fill()
+    for k in range(5):
+        ster(c, rng.uniform(60, W - 60), rng.uniform(100, H - 100), 9 + 4 * abs(math.sin(u * 2 + k)),
+             (1, 0.95, 0.8, 1))
+
+
+def stralen(c, x, y, u, n=16, kl1='#f2b450', kl2='#e98a3a', snel=0.25):
+    """Draaiende zonnestralen (held-intro / triomf)."""
+    c.save()
+    c.set_source_rgba(*hexc(kl2))
+    c.paint()
+    c.translate(x, y)
+    c.rotate(u * snel)
+    for k in range(n):
+        a = 2 * PI * k / n
+        c.move_to(0, 0)
+        c.arc(0, 0, 2400, a, a + PI / n)
+        c.close_path()
+    c.set_source_rgba(*hexc(kl1))
+    c.fill()
+    c.restore()
+    g = cairo.RadialGradient(x, y, 0, x, y, 700)
+    g.add_color_stop_rgba(0, 1, 0.97, 0.85, 0.9)
+    g.add_color_stop_rgba(1, 1, 0.97, 0.85, 0)
+    c.set_source(g)
+    c.paint()
+
+
+def stof(c, u, n=40, x0=0, y0=0, w=W, h=H, a=0.6, seed=7, op=1.0):
+    rng = np.random.default_rng(seed)
+    for k in range(n):
+        x = (rng.uniform(x0, x0 + w) + u * rng.uniform(-20, 20)) % W
+        y = (rng.uniform(y0, y0 + h) - u * rng.uniform(10, 40) * op) % H
+        r = rng.uniform(2, 6)
+        c.set_source_rgba(1, 0.95, 0.8, a * (0.4 + 0.6 * abs(math.sin(u * 2 + k))))
+        c.arc(x, y, r, 0, 2 * PI)
+        c.fill()
+
+
+def stofwolk(c, x, y, t, n=10, seed=3, groot=1.0):
+    """Stofexplosie bij een klap (t = tijd sinds klap)."""
+    if t < 0 or t > 1.2:
+        return
+    rng = np.random.default_rng(seed)
+    for k in range(n):
+        a = PI + rng.uniform(-0.1, PI + 0.1)
+        v = rng.uniform(150, 420) * groot
+        f = 1 - math.exp(-t * 5)
+        px, py = x + math.cos(a) * v * f, y + math.sin(a) * v * f * 0.45
+        r = rng.uniform(30, 60) * groot * (0.6 + f)
+        ell(c, px, py, r, r * 0.8)
+        c.set_source_rgba(*KL['zand2'][:3], 0.85 * (1 - t / 1.2))
+        c.fill()
+
+
+def schud(c, t, sterkte=18, duur=0.35):
+    if 0 <= t < duur:
+        k = (1 - t / duur) * sterkte
+        c.translate(math.sin(t * 90) * k, math.cos(t * 77) * k)
+
+
+def boot(c, x, y, s, t):
+    c.save()
+    c.translate(x, y + math.sin(t * 2) * 4)
+    c.scale(s, s)
+    c.move_to(-90, 0)
+    c.line_to(90, 0)
+    c.line_to(60, 34)
+    c.line_to(-60, 34)
+    c.close_path()
+    om(c, KL['hout'], 5)
+    lijn(c, (0, 0), (0, -150), 7, OM)
+    c.move_to(6, -140)
+    c.curve_to(70, -110, 70, -40, 6, -16)
+    c.close_path()
+    om(c, KL['wit'], 5)
+    c.restore()
+
+
+def vogels(c, u, x, y, n=3):
+    c.set_source_rgba(*OM)
+    c.set_line_width(5)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for k in range(n):
+        bx, by = x + u * 60 + k * 70, y + k * 30 + math.sin(u * 2 + k) * 10
+        f = math.sin(u * 9 + k * 2) * 12
+        c.move_to(bx - 22, by - f)
+        c.curve_to(bx - 10, by - 14, bx - 4, by - 6, bx, by)
+        c.curve_to(bx + 4, by - 6, bx + 10, by - 14, bx + 22, by - f)
+        c.stroke()
+
+
+def ballon(c, s, x, y, t, staart=(0, 0), size=50, maxw=640):
+    """Spraakballon voor Kyrans eigen zinnen."""
+    if t < 0:
+        return
+    sc = terug(t / 0.25)
+    regels = _regels(c, s, size, maxw)
+    c.select_font_face(TITEL_FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    c.set_font_size(size)
+    bw = max(c.text_extents(r).x_advance for r in regels) + 80
+    bh = len(regels) * size * 1.15 + 60
+    c.save()
+    c.translate(x, y)
+    c.scale(sc, sc)
+    c.move_to(-30, bh / 2 - 6)
+    c.line_to(staart[0], staart[1])
+    c.line_to(30, bh / 2 - 6)
+    c.close_path()
+    om(c, KL['wit'], 6)
+    rr(c, -bw / 2, -bh / 2, bw, bh, 40)
+    om(c, KL['wit'], 6)
+    c.move_to(-30, bh / 2 - 6)
+    c.line_to(30, bh / 2 - 6)
+    c.set_source_rgba(*KL['wit'])
+    c.set_line_width(10)
+    c.stroke()
+    for i, r in enumerate(regels):
+        ry = (i - (len(regels) - 1) / 2) * size * 1.15
+        tekst(c, r, 0, ry, size, OM)
+    c.restore()
+
+
+def portaal(c, x, y, t, R=520):
+    """Tijdmachine-draaikolk."""
+    if t <= 0:
+        return
+    a = sm(t / 0.5)
+    c.save()
+    c.translate(x, y)
+    c.rotate(t * 6)
+    for k in range(14):
+        r = R * a * (1 - k / 14)
+        c.arc(0, 0, max(r, 1), k * 0.6, k * 0.6 + PI * 1.3)
+        c.set_source_rgba(*(hexc('#8fe3e8')[:3] if k % 2 else hexc('#f6d77a')[:3]), 0.85)
+        c.set_line_width(26)
+        c.stroke()
+    c.restore()
+
+
+def label(c, s, x, y, t, size=40, kl=None, hoek=0.0):
+    """Etiket/sticker dat inplopt."""
+    if t < 0:
+        return
+    sc = terug(t / 0.25)
+    c.save()
+    c.translate(x, y)
+    c.rotate(hoek)
+    c.scale(sc, sc)
+    c.select_font_face(TITEL_FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    c.set_font_size(size)
+    w = c.text_extents(s).x_advance + 50
+    h = size + 34
+    rr(c, -w / 2 + 6, -h / 2 + 8, w, h, h / 2)
+    c.set_source_rgba(0.2, 0.12, 0.05, 0.35)
+    c.fill()
+    rr(c, -w / 2, -h / 2, w, h, h / 2)
+    om(c, kl or KL['papier'], 6)
+    tekst(c, s, 0, 0, size, OM)
+    c.restore()
+
+
 # ------------------------------------------------------------------ shots
 class Shots:
     def __init__(self, duren, ev):
@@ -768,94 +1110,268 @@ class Shots:
         s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
         c = cairo.Context(s)
         c.set_antialias(cairo.ANTIALIAS_GOOD)
+        c.save()
+        if nr > 1:                                                   # korte 'punch-in' bij elke knip
+            camera(c, 1 + 0.07 * (1 - sm(u / 0.22)))
         getattr(self, f's{nr}')(c, u, self.d[nr - 1])
+        c.restore()
         return s
 
-    # 1 — de hook
+    # 1 — de hook: ruimte → inzoomen op Egypte → BAM, stok in het zand
     def s1(self, c, u, d):
-        tw = self.e(1, 'with', 0.6)
-        z = mix(1.0, 1.28, sm((u - tw) / (d - tw)))
+        tp = self.e(1, 'planet', 0.38)
+        tw = self.e(1, 'with', 0.55)
+        ts = self.e(1, 'stick', 0.77)
+        lon0 = 5 + u * 9
+        if u < tw:
+            ruimte(c, u)
+            duik = sm((u - (tw - 0.45)) / 0.45)
+            z = mix(1.0, 1.1, u / tw) * (1 + 7 * duik ** 2)
+            ax, ay, _ = aarde_punt(30, 31, 540, 1000, 430, lon0, 18)
+            c.save()
+            camera(c, z, mix(540, ax, duik), mix(1000, ay, duik))
+            aarde_bol(c, 540, 1000, 430, lon0, 18)
+            if u > tp - 0.2:                                         # pulserende stip: Alexandrië
+                f = (u - tp + 0.2) % 0.9
+                c.set_source_rgba(*KL['rood'][:3], 1)
+                c.arc(ax, ay, 12, 0, 2 * PI)
+                c.fill()
+                c.set_source_rgba(*KL['rood'][:3], 1 - f / 0.9)
+                c.set_line_width(5)
+                c.arc(ax, ay, 12 + f * 70, 0, 2 * PI)
+                c.stroke()
+            c.restore()
+            afwerking(c, 0.12, 0.4)
+            flits(c, sm((u - tw + 0.12) / 0.12))
+            titel(c, 'HE MEASURED THE ENTIRE PLANET', u - 0.15, y=300)
+            return
+        v = u - tw
         c.save()
-        camera(c, z, 640, 1300)
-        plak(c, bg('plein', _plein))
-        # spookachtige aarde in de lucht
-        a = sm((u - self.e(1, 'earth', 0.45) + 0.2) / 0.5) * (1 - 0.6 * sm((u - tw) / 0.5))
-        if a > 0:
-            c.set_source_rgba(*KL['water'][:3], 0.25 * a)
-            ell(c, 540, 760, 300, 300)
-            c.fill_preserve()
-            c.set_source_rgba(*OM[:3], 0.6 * a)
-            c.set_line_width(6)
-            c.set_dash([18, 14])
-            c.stroke()
-            c.set_dash([])
-            c.move_to(540, 760)
-            c.arc(540, 760, 300, -PI / 2, -PI / 2 + 2 * PI / 50)
-            c.close_path()
-            c.set_source_rgba(*KL['rood'][:3], 0.8 * a)
-            c.fill()
-        schaduw_stok(c, 640, 1520, 150)
-        stok(c, 640, 1520, 330)
-        pop(c, 420, 1560, 1.0, ERA, dict(armen=((0.15, 0.2), (1.1, -0.5)), mond='grijns' if u > tw else 'lach',
-                                         ogen=(1, 0), knip=1 if (u % 2.7) < 0.12 else 0, bob=math.sin(u * 3) * 3,
-                                         wenk=0.4 if u > tw else 0), u)
+        schud(c, u - ts, 24, 0.4)
+        camera(c, mix(1.12, 1.0, sm(v / 0.6)), 540, 1300)
+        stralen(c, 540, 1050, u, 18, '#f3c56a', '#eaa24c')
+        c.save()
+        c.set_source_rgba(1, 1, 1, 0)
         c.restore()
-        afwerking(c)
-        titel(c, 'HE MEASURED THE ENTIRE EARTH' if u < tw else '…WITH A STICK', u if u < tw else u - tw)
-
-    # 2 — de knop
-    def s2(self, c, u, d):
-        ta = self.e(2, 'again', 0.6)
-        druk = sm((u - ta + 0.1) / 0.15)
-        plak(c, bg('schuur', _schuur))
-        machine2d(c, 720, GY + 10, 1.25, u, 0.6 + 0.4 * math.sin(u * 6), druk)
-        arm = mix(2.6, 2.1, druk)
-        pop(c, 360, GY + 20, 1.0, KYRAN, dict(armen=((0.1, 0.2), (arm, -0.2)), mond='grijns', ogen=(1, -0.3),
-                                              wenk=0.5), u)
+        # zandduin onder hem
+        c.move_to(-50, H)
+        c.line_to(-50, 1420)
+        c.curve_to(300, 1340, 780, 1340, W + 50, 1420)
+        c.line_to(W + 50, H)
+        c.close_path()
+        om(c, KL['zand'])
+        val = sm((u - ts + 0.18) / 0.18)                             # stok valt uit de lucht
+        sy = mix(-600, 1520, val)
+        if u > ts:
+            schaduw_stok(c, 660, 1520, 220, 0.5)
+        stok(c, 660, sy, 360, 0, 20)
+        stofwolk(c, 660, 1520, u - ts, 12, 3, 1.1)
+        h = pop(c, 400, 1560, 1.05, ERA, dict(armen=((0.2, 0.2), (2.4 if u < ts else 1.3, -0.4 if u < ts else -0.6)),
+                                              mond='grijns', ogen=(0.6, -0.3), wenk=0.6, krans=1.0,
+                                              bob=math.sin(u * 3) * 3), u)
+        c.restore()
         afwerking(c, 0.18)
-        flits(c, sm((u - d + 0.3) / 0.3))
-        titel(c, 'THE BUTTON. AGAIN.', u - 0.1)
+        flits(c, 1 - v / 0.2)
+        titel(c, '…WITH A STICK', u - ts, y=300, size=100)
 
-    # 3 — Alexandrië
-    def s3(self, c, u, d):
-        z = mix(1.0, 1.08, u / d)
+    # 2 — eerste keer bij de knop
+    def s2(self, c, u, d):
+        tu = self.e(2, 'until', 0.62)
+        z = mix(1.0, 1.25, sm(u / d))
         c.save()
+        camera(c, z, 560, 1250)
+        plak(c, bg('schuur', _schuur))
+        machine2d(c, 720, GY + 10, 1.25, u, 0.6 + 0.4 * math.sin(u * 6), 0)
+        # waarschuwingsbord
+        c.save()
+        c.translate(760, GY - 790)
+        c.rotate(0.06 * math.sin(u * 3))
+        lijn(c, (-90, -50), (0, -110), 5, OM)
+        lijn(c, (90, -50), (0, -110), 5, OM)
+        rr(c, -190, -50, 380, 100, 14)
+        om(c, hexc('#f3d34a'), 6)
+        tekst(c, "DON'T TOUCH", 0, 2, 44, OM)
+        c.restore()
+        tril = math.sin(u * 40) * 4
+        arm = mix(1.2, 2.0, sm(u / d)) + 0.03 * math.sin(u * 30)
+        pop(c, 360, GY + 20, 1.0, KYRAN, dict(armen=((0.1, 0.2), (arm, -0.5)), mond='hmm' if u < tu else 'grijns',
+                                              ogen=(1, -0.6) if (u % 1.4) < 0.9 else (-0.6, 0), wenk=-0.5 if u < tu else 0.6,
+                                              zweet=u * 1.3, bob=tril * 0.3), u)
+        c.restore()
+        afwerking(c, 0.18, 0.65)
+        titel(c, 'HE HAD NEVER PRESSED IT' if u < tu else '…UNTIL TODAY', u - 0.1 if u < tu else u - tu)
+
+    # 3 — "What's the worst that could happen?" → druk → draaikolk
+    def s3(self, c, u, d):
+        tdruk = d * 0.68
+        druk = sm((u - tdruk) / 0.1)
+        c.save()
+        schud(c, u - tdruk, 22, 0.6)
+        plak(c, bg('schuur', _schuur), 1.25, 560, 1250)
+        c.save()
+        camera(c, 1.25, 560, 1250)
+        machine2d(c, 720, GY + 10, 1.25, u, 1.0, druk)
+        pop(c, 360, GY + 20, 1.0, KYRAN, dict(armen=((0.1, 0.2), (mix(2.0, 2.15, druk), mix(-0.5, -0.2, druk))),
+                                              mond='grijns' if u < tdruk else 'oh', ogen=(-1, -0.2) if u < tdruk else (0, -0.8),
+                                              wenk=0.6), u)
+        c.restore()
+        portaal(c, 640, 1000, u - tdruk, 900)
+        c.restore()
+        afwerking(c, 0.18)
+        ballon(c, "WHAT'S THE WORST THAT COULD HAPPEN?", 560, 520, u - 0.05, (-120, 230), 50, 760)
+        flits(c, sm((u - d + 0.18) / 0.18))
+
+    # 4 — Alexandrië: Kyran valt uit de lucht
+    def s4(self, c, u, d):
+        z = mix(1.0, 1.08, u / d)
+        land = 0.45
+        c.save()
+        schud(c, u - land, 16, 0.3)
         camera(c, z, 540, 1300)
         plak(c, bg('alex', _alexandrie))
-        kijk = 1 if (u % 2.2) < 1.1 else -1
-        pop(c, 300, 1700, 0.9, KYRAN, dict(mond='oh', ogen=(0.4 * kijk, -0.6), kijk=1, armen=((0.5, 0.4), (0.5, 0.4)),
-                                           bob=math.sin(u * 4) * 3), u)
+        boot(c, 820 - u * 30, 1300, 0.55, u)
+        boot(c, 420 + u * 20, 1330, 0.4, u + 1)
+        vogels(c, u, 560, 520)
+        f = cl(u / land)
+        ky = mix(-300, 1720, f * f) if u < land else 1720
+        stofwolk(c, 300, 1720, u - land, 8, 5, 0.7)
+        kijk = 1 if (u % 1.6) < 0.8 else -1
+        pop(c, 300, ky, 0.9, KYRAN, dict(mond='oh', ogen=(0.6 * kijk, -0.6), armen=((2.6, 0.2), (2.6, 0.2)) if u < land
+                                         else ((0.5, 0.4), (0.5, 0.4)), sterren=u if u > land and u < land + 1.2 else 0), u)
         c.restore()
         afwerking(c)
-        flits(c, 1 - u / 0.35)
+        flits(c, 1 - u / 0.25)
         titel(c, 'ALEXANDRIA, 240 BC', u - 0.15)
 
-    # 4 — Eratosthenes
-    def s4(self, c, u, d):
-        plak(c, bg('bieb', _bieb_binnen), mix(1.0, 1.06, u / d), 600, 1300)
-        tr = self.e(4, 'rumor', 0.8)
-        pop(c, 640, 1700, 1.0, ERA, dict(kijk=-1, armen=((0.9, -0.6), (2.6 if u > tr - 0.3 else 0.9, -0.3)),
-                                         mond='oh' if u > tr - 0.3 else 'hmm', ogen=(-0.3, 0.6) if u < tr - 0.3 else (0, -0.5),
-                                         wenk=0.6 if u > tr - 0.3 else 0), u)
-        # boekrol in de hand
-        rr(c, 470, 1180, 170, 60, 26)
-        om(c, KL['papier'])
-        pop(c, 160, 1760, 0.85, KYRAN, dict(mond='open', ogen=(1, 0), armen=((0.2, 0.2), (0.2, 0.2))), u)
-        tekst(c, 'ERATOSTHENES', 640, 1820, 42, OM)
-        afwerking(c)
-        titel(c, 'A STRANGE RUMOR', u - self.e(4, 'strange', 0.6))
-
-    # 5 — Syene, put zonder schaduw
+    # 5 — de deuren gaan open
     def s5(self, c, u, d):
-        tsun = self.e(5, 'sun', 0.55)
-        tno = self.e(5, 'no', 0.88)
-        plak(c, bg('put', _put), mix(1.0, 1.08, u / d), 540, 1500)
-        straal = sm((u - tsun) / 1.2)
-        zon(c, 540, 300 + 0 * straal, 70)
+        to = self.e(5, 'doors', 0.3)
+        o = sm((u - to) / 0.9)
+        z = mix(1.0, 1.15, sm(u / d))
+        c.save()
+        camera(c, z, 540, 1150)
+        c.set_source_rgba(*hexc('#3b2a1e'))
+        c.paint()
+        # muur + boog
+        for k in range(0, W, 140):
+            rr(c, k, 0, 140, 1500, 4)
+            om(c, hexc('#5a4030') if (k // 140) % 2 else hexc('#523a2b'), 5)
+        dx, dy, dw, dh = 540, 1500, 460, 900
+        c.move_to(dx - dw / 2 - 40, dy)
+        c.line_to(dx - dw / 2 - 40, dy - dh + 150)
+        c.curve_to(dx - dw / 2 - 40, dy - dh - 90, dx + dw / 2 + 40, dy - dh - 90, dx + dw / 2 + 40, dy - dh + 150)
+        c.line_to(dx + dw / 2 + 40, dy)
+        c.close_path()
+        om(c, KL['steen2'])
+        # licht achter de deur
+        c.save()
+        c.rectangle(dx - dw / 2, dy - dh, dw, dh)
+        c.clip()
+        g = cairo.RadialGradient(dx, dy - dh / 2, 10, dx, dy - dh / 2, 600)
+        g.add_color_stop_rgba(0, 1, 0.98, 0.88, 1)
+        g.add_color_stop_rgba(1, 1, 0.85, 0.55, 1)
+        c.set_source(g)
+        c.paint()
+        # silhouet
+        if o > 0.1:
+            c.push_group()
+            pop(c, dx, dy - 10, 0.95, ERA, dict(armen=((0.3, 0.1), (0.3, 0.1))), u)
+            ptn = c.pop_group()
+            c.set_source_rgba(0.18, 0.1, 0.06, 0.95 * cl((o - 0.1) * 2))
+            c.mask(ptn)
+        # deuren
+        for side in (-1, 1):
+            bw = dw / 2 * (1 - 0.92 * o)
+            x0 = dx - dw / 2 if side < 0 else dx + dw / 2 - bw
+            c.rectangle(x0, dy - dh, bw, dh)
+            om(c, KL['hout2'])
+            for k in range(4):
+                c.rectangle(x0 + 16, dy - dh + 30 + k * 220, max(bw - 32, 1), 180)
+                c.set_source_rgba(*OM[:3], 0.4)
+                c.set_line_width(5)
+                c.stroke()
+        c.restore()
+        # lichtbundels naar buiten
+        if o > 0:
+            c.save()
+            c.set_operator(cairo.OPERATOR_ADD)
+            for k in range(7):
+                a = -0.9 + k * 0.3
+                c.move_to(dx - dw / 2 * o, dy)
+                c.line_to(dx + math.sin(a) * 1800, dy + math.cos(a) * 900)
+                c.line_to(dx + math.sin(a + 0.12) * 1800, dy + math.cos(a + 0.12) * 900)
+                c.line_to(dx + dw / 2 * o, dy)
+                c.close_path()
+                c.set_source_rgba(0.5, 0.4, 0.2, 0.12 * o)
+                c.fill()
+            c.restore()
+        c.rectangle(-20, dy, W + 40, H)
+        om(c, hexc('#6a4c34'))
+        stof(c, u, 50, 200, 500, 700, 1100, 0.7 * o, 11)
+        pop(c, 180, 1880, 1.1, KYRAN, dict(kijk=1, mond='oh', ogen=(1, -0.4), armen=((0.4, 0.4), (0.4, 0.4))), u)
+        c.restore()
+        afwerking(c, 0.15, 0.7)
+
+    # 6 — held-intro: ERATOSTHENES
+    def s6(self, c, u, d):
+        th = self.e(6, 'head', 0.36)
+        c.save()
+        schud(c, u - 0.05, 20, 0.35)
+        stralen(c, 540, 1000, u, 20, '#f3c56a', '#e3923e', 0.35)
+        s = terug(u / 0.35)
+        c.save()
+        c.translate(540, 1640)
+        c.scale(s, s)
+        c.translate(-540, -1640)
+        ell(c, 540, 1650, 300, 46)
+        c.set_source_rgba(0.35, 0.18, 0.05, 0.35)
+        c.fill()
+        h = pop(c, 540, 1640, 1.3, ERA, dict(armen=((0.4, 0.3), (2.7, 0.15)), mond='grijns', ogen=(0, -0.1),
+                                            wenk=0.7, krans=1.0, bob=math.sin(u * 4) * 4), u)
+        hx, hy = min(h, key=lambda q: q[1])
+        stok(c, hx - 20, hy + 90, 420, 0.1, 22)
+        c.restore()
+        c.restore()
+        # naambanner
+        b = sm((u - 0.1) / 0.25)
+        c.save()
+        c.translate(mix(-900, 540, b), 1760)
+        c.rotate(-0.05)
+        rr(c, -470, -80, 940, 160, 20)
+        om(c, KL['rood'], 8)
+        tekst(c, 'ERATOSTHENES', 0, 4, 92, KL['papier'])
+        c.restore()
+        for i, (s_, x, y, hk) in enumerate((('MATHEMATICIAN', 250, 1080, -0.1), ('POET', 880, 1020, 0.1),
+                                            ('MAPMAKER', 860, 1260, -0.08), ('NICKNAME: "BETA"', 270, 1330, 0.08))):
+            label(c, s_, x, y, u - (0.7 + i * 0.45), 38, KL['papier'] if i < 3 else KL['zon'], hk)
+        afwerking(c, 0.15, 0.4)
+        flits(c, 1 - u / 0.15)
+        titel(c, 'HEAD OF THE LIBRARY', u - th, y=300)
+
+    # 7 — het gerucht → Syene, put zonder schaduw
+    def s7(self, c, u, d):
+        tin = self.e(7, 'in', 0.28)
+        tsun = self.e(7, 'sun', 0.58)
+        tno = self.e(7, 'no', 0.88)
+        if u < tin:
+            plak(c, bg('bieb', _bieb_binnen), mix(1.05, 1.12, u / tin), 600, 1300)
+            pop(c, 650, 1700, 1.0, ERA, dict(kijk=-1, armen=((0.9, -0.6), (1.6, -1.4)), mond='oh', ogen=(-1, 0),
+                                             wenk=0.6), u)
+            rr(c, 470, 1180, 170, 60, 26)
+            om(c, KL['papier'])
+            pop(c, 240, 1760, 0.85, KYRAN, dict(mond='open', ogen=(1, 0), armen=((0.2, 0.2), (0.2, 0.2))), u)
+            stof(c, u, 30, a=0.4)
+            afwerking(c)
+            titel(c, 'A CRAZY RUMOR…', u - 0.1)
+            return
+        v = u - tin
+        plak(c, bg('put', _put), mix(1.0, 1.08, v / (d - tin)), 540, 1500)
+        straal = sm((u - tsun) / 0.8)
+        zon(c, 540, 300, 70)
         if straal > 0:
             g = cairo.LinearGradient(0, 300, 0, 1800)
-            g.add_color_stop_rgba(0, 1, 0.95, 0.7, 0.5)
-            g.add_color_stop_rgba(1, 1, 0.95, 0.7, 0.25)
+            g.add_color_stop_rgba(0, 1, 0.95, 0.7, 0.55)
+            g.add_color_stop_rgba(1, 1, 0.95, 0.7, 0.3)
             c.set_source(g)
             c.rectangle(470, 300, 140, (1800 - 300) * straal)
             c.fill()
@@ -865,115 +1381,107 @@ class Shots:
                     ell(c, 480 + k * 30, 1830, 12, 4)
                     c.set_source_rgba(1, 1, 0.9, a)
                     c.fill()
-        # man met piepkleine schaduw (alleen onder zijn voeten)
         ell(c, 800, 1415, 60, 10)
         c.set_source_rgba(0.35, 0.22, 0.1, 0.5)
         c.fill()
         pop(c, 800, 1420, 0.55, TELLER, dict(kijk=-1, mond='oh' if u > tno else 'lach', ogen=(0, 1) if u > tno else (-1, 0),
                                               armen=((0.2, 0.2), (0.2, 0.2))), u)
+        vogels(c, u, 100, 500)
         afwerking(c)
-        titel(c, 'SYENE, NOON, MIDSUMMER' if u < tno else 'NO SHADOW', u - 0.1 if u < tno else u - tno)
-        if u < 3.0:
-            titel(c, '', 0)
+        flits(c, 1 - v / 0.15)
+        titel(c, 'SYENE, NOON, MIDSUMMER' if u < tno else 'NO SHADOW!', v if u < tno else u - tno)
 
-    # 6 — Alexandrië, wél schaduw
-    def s6(self, c, u, d):
-        ts = self.e(6, 'stick', 0.6)
-        plak(c, bg('plein', _plein), mix(1.04, 1.0, u / d), 540, 1400)
+    # 8 — Alexandrië, wél schaduw
+    def s8(self, c, u, d):
+        ts = self.e(8, 'stick', 0.4)
+        plak(c, bg('plein', _plein), mix(1.06, 1.0, u / d), 540, 1400)
+        vogels(c, u, 500, 450)
         zx, zy = 300, 330
         zon(c, zx, zy, 60)
-        L = 260 * sm((u - ts + 0.2) / 0.8)
-        # zonnestraal over de top van de stok
+        L = 260 * sm((u - ts + 0.2) / 0.6)
         if u > ts - 0.2:
-            c.set_source_rgba(1, 0.95, 0.7, 0.5)
+            c.set_source_rgba(1, 0.95, 0.7, 0.6)
             c.set_line_width(10)
             c.set_dash([24, 18])
             c.move_to(zx, zy)
             c.line_to(560 + L, 1500)
             c.stroke()
             c.set_dash([])
-        schaduw_stok(c, 560, 1500, L, 0.55)
+        schaduw_stok(c, 560, 1500, L, 0.6)
         stok(c, 560, 1500, 420)
         pop(c, 270, 1680, 0.85, KYRAN, dict(mond='oh' if u > ts else 'lach', ogen=(1, 0.6), armen=((0.2, 0.2), (1.2, -0.2))), u)
-        pop(c, 860, 1700, 0.85, ERA, dict(kijk=-1, mond='grijns' if u > ts else 'hmm', ogen=(1, 0.6)), u)
+        pop(c, 860, 1700, 0.85, ERA, dict(kijk=-1, mond='grijns' if u > ts else 'hmm', ogen=(1, 0.6), wenk=0.5), u)
         afwerking(c)
-        titel(c, 'BUT IN ALEXANDRIA…' if u < ts else 'A SHADOW!', u - 0.1 if u < ts else u - ts)
+        titel(c, 'BUT IN ALEXANDRIA…' if u < ts else 'A SHADOW!', u - 0.05 if u < ts else u - ts)
 
-    # 7 — diagram: de aarde is krom
-    def s7(self, c, u, d):
+    # 9 — "Wait… so the ground is curved?"
+    def s9(self, c, u, d):
+        tc = self.e(9, 'curved', 0.62)
         plak(c, bg('perk', _perkament))
-        k = sm((u - 0.3) / (d - 0.6))
-        cx, cy, R0 = 540, 1900, 1400
-        # grond: van vlak (heel grote straal) naar een cirkelboog
-        R = mix(6000, R0 * 0.75, k)
-        cyk = 1350 + R
+        k = sm((u - 0.1) / (d - 0.3))
+        cx = 540
+        R = mix(6000, 1050, k)
+        cyk = 1250 + R
+        c.arc(cx, cyk, R, -PI / 2 - 0.6, -PI / 2 + 0.6)
+        c.line_to(cx, cyk)
+        c.close_path()
+        c.set_source_rgba(*KL['zand'][:3], 0.55)
+        c.fill()
         c.set_source_rgba(*OM)
         c.set_line_width(10)
         c.arc(cx, cyk, R, -PI / 2 - 0.6, -PI / 2 + 0.6)
         c.stroke()
-        c.arc(cx, cyk, R, -PI / 2 - 0.6, -PI / 2 + 0.6)
-        c.line_to(cx, cyk)
-        c.close_path()
-        c.set_source_rgba(*KL['zand'][:3], 0.5)
-        c.fill()
-        for naam, hoekx in (('SYENE', 0.16), ('ALEXANDRIA', -0.16)):
-            a = -PI / 2 + hoekx * mix(0.15, 1.0, k)
+        for naam, hoekx in (('SYENE', 0.2), ('ALEXANDRIA', -0.2)):
+            a = -PI / 2 + hoekx * mix(0.18, 1.0, k)
             px, py = cx + math.cos(a) * R, cyk + math.sin(a) * R
             tx, ty = px + math.cos(a) * 200, py + math.sin(a) * 200
             buis(c, [(px, py), (tx, ty)], 14, KL['hout'])
             tekst(c, naam, px, py + 70, 40, OM)
-        # evenwijdige zonnestralen
         c.set_source_rgba(*KL['goud'][:3], 0.9)
         c.set_line_width(6)
         c.set_dash([20, 14])
         for x in range(160, 1000, 120):
-            c.move_to(x, 560)
-            c.line_to(x, 1250)
+            c.move_to(x, 760)
+            c.line_to(x, 1150)
         c.stroke()
         c.set_dash([])
-        zon(c, 540, 520, 50)
+        zon(c, 540, 700, 50)
+        pop(c, 960, 2110, 0.9, KYRAN, dict(kijk=-1, mond='oh', ogen=(-1, -0.8), wenk=-0.4, armen=((0.3, 0.3), (0.3, 0.3))), u)
         afwerking(c, 0.12, 0.35)
-        titel(c, 'THE EARTH IS CURVED', u - 0.05)
+        ballon(c, 'WAIT… SO THE GROUND IS CURVED?', 600, 440, u - 0.02, (300, 230), 50, 760)
 
-    # 8 — 7 graden
-    def s8(self, c, u, d):
-        t7 = self.e(8, 'seven', 0.3)
-        t50 = self.e(8, 'fiftieth', 0.68)
+    # 10 — 7 graden
+    def s10(self, c, u, d):
+        t7 = 0.05
+        t50 = min(self.e(10, 'of', 0.55), d - 1.2)
         plak(c, bg('plein', _plein), 1.25, 600, 1500)
         bx, by, L = 620, 1560, 600
         tx, ty = bx, by - L
         hoek = math.radians(7.2) * 3.2                                          # zichtbaar overdreven
         sx = bx + math.tan(hoek) * L
         schaduw_stok(c, bx, by, sx - bx, 0.6)
-        c.set_source_rgba(1, 0.95, 0.7, 0.7)
+        c.set_source_rgba(1, 0.95, 0.7, 0.75)
         c.set_line_width(9)
         c.move_to(tx - math.tan(hoek) * 700, ty - 700)
         c.line_to(sx, by)
         c.stroke()
         stok(c, bx, by, L, 0, 20)
-        a = sm((u - t7 + 0.4) / 0.5)
+        a = sm((u - t7) / 0.4)
         if a > 0:
             c.set_source_rgba(*KL['rood'][:3], a)
             c.set_line_width(8)
             c.arc(tx, ty, 220, PI / 2 - hoek * a, PI / 2)
             c.stroke()
-            tekst(c, '7°', tx + 70, ty + 280, 70, (*KL['rood'][:3], a))
+            label(c, '7°', tx + 90, ty + 290, u - t7 - 0.2, 70, KL['papier'])
         pop(c, 280, 1760, 0.95, KYRAN, dict(kniel=1.0, armen=((1.3, 0.1), (1.0, -0.2)), mond='hmm',
                                             ogen=(1, -0.5), wenk=0.3), u)
-        # touw van hand naar schaduwpunt
-        b = sm((u - 0.2) / 0.6)
-        if b > 0:
-            c.set_source_rgba(*OM)
-            c.set_line_width(4)
-            c.move_to(bx, by + 6)
-            c.line_to(mix(bx, sx, b), by + 6)
-            c.stroke()
-        # 1/50-taart
-        p = sm((u - t50 + 0.3) / 0.4)
+        p = u - t50
         if p > 0:
             c.save()
             c.translate(800, 760)
-            c.scale(terug((u - t50 + 0.3) / 0.4), terug((u - t50 + 0.3) / 0.4))
+            sc = terug(p / 0.35)
+            c.scale(sc, sc)
+            c.rotate(p * 0.8)
             ell(c, 0, 0, 150, 150)
             om(c, KL['papier'])
             for k in range(50):
@@ -987,26 +1495,25 @@ class Shots:
             c.arc(0, 0, 150, -PI / 2, -PI / 2 + 2 * PI / 50)
             c.close_path()
             om(c, KL['rood'], 4)
-            tekst(c, '1/50', 0, 205, 56, OM)
             c.restore()
+            label(c, '1/50', 800, 980, p - 0.15, 56, KL['zon'])
         afwerking(c)
         titel(c, '7° = 1/50 OF A CIRCLE', u - t7)
 
-    # 9 — lopen naar Syene
-    def s9(self, c, u, d):
-        scroll = (u * 260) % W
-        c.save()
+    # 11 — lopen naar Syene
+    def s11(self, c, u, d):
+        tc = self.e(11, 'counted', 0.6)
+        scroll = (u * 300) % W
         plak(c, bg('nijl', _nijl), 1.0, 540, 960, -scroll)
         plak(c, bg('nijl', _nijl), 1.0, 540, 960, W - scroll)
-        c.restore()
-        pop(c, 640, 1720, 0.85, TELLER, dict(lopen(u), mond='plat', ogen=(1, 0)), u)
-        pop(c, 330, 1760, 0.85, KYRAN, dict(lopen(u + 0.4), mond='open' if u > d * 0.6 else 'lach', ogen=(1, 0),
-                                            bob=lopen(u + 0.4)['bob'] - 4 * (u > d * 0.6)), u)
-        stappen = int(1300000 * sm(u / d))
-        rr(c, 260, 560, 560, 110, 24)
+        boot(c, 900 - u * 120, 1130, 0.4, u)
+        pop(c, 640, 1720, 0.85, TELLER, dict(lopen(u, 1.3), mond='plat', ogen=(1, 0)), u)
+        pop(c, 330, 1760, 0.85, KYRAN, dict(lopen(u + 0.4, 1.3), mond='open' if u > tc else 'lach', ogen=(1, 0),
+                                            zweet=u if u > tc else 0), u)
+        stappen = int(1100000 * sm(u / d) ** 1.4)
+        rr(c, 220, 560, 640, 120, 30)
         om(c, KL['papier'])
-        tekst(c, f'STEPS: {stappen:,}', 540, 615, 52, OM)
-        # kaartje
+        tekst(c, f'STEPS: {stappen:,}', 540, 620, 60, OM)
         rr(c, 780, 1260, 240, 420, 20)
         om(c, KL['papier'])
         c.move_to(900, 1300)
@@ -1020,104 +1527,121 @@ class Shots:
         ell(c, 900, py, 14, 14)
         om(c, KL['rood'], 4)
         afwerking(c)
-        titel(c, '800 KM, STEP BY STEP', u - self.e(9, 'about', 0.4))
+        titel(c, '800 KM AWAY' if u < tc else 'EVERY. SINGLE. STEP.', u - 0.1 if u < tc else u - tc)
 
-    # 10 — de aarde in 50 stukken
-    def s10(self, c, u, d):
-        tt = self.e(10, 'times', 0.05)
-        tf = self.e(10, '40', 0.73)
-        plak(c, bg('perk', _perkament))
-        cx, cy, R = 540, 1080, 360
-        ell(c, cx, cy, R, R)
-        om(c, KL['water'])
-        rng = np.random.default_rng(2)
-        for k in range(6):
-            a = rng.uniform(0, 2 * PI)
-            r = rng.uniform(80, 250)
-            ell(c, cx + math.cos(a) * r, cy + math.sin(a) * r, rng.uniform(60, 120), rng.uniform(40, 90))
-            om(c, KL['palm'], 5)
-        n = int(50 * sm((u - tt) / 2.0))
-        for k in range(50):
-            a0 = -PI / 2 + 2 * PI * k / 50
-            c.move_to(cx, cy)
-            c.line_to(cx + math.cos(a0) * R, cy + math.sin(a0) * R)
-            c.set_source_rgba(*OM[:3], 0.5)
-            c.set_line_width(2.5)
-            c.stroke()
-            if k < n:
-                c.move_to(cx, cy)
-                c.arc(cx, cy, R, a0, a0 + 2 * PI / 50)
-                c.close_path()
-                c.set_source_rgba(*KL['goud'][:3], 0.55 if k else 0.9)
-                c.fill()
-        ell(c, cx, cy, R, R)
-        c.set_source_rgba(*OM)
-        c.set_line_width(8)
-        c.stroke()
-        tekst(c, f'× {max(n, 1)}', cx, cy + R + 90, 70, OM)
-        if u > tf:
-            s = terug((u - tf) / 0.35)
-            c.save()
-            c.translate(cx, cy)
-            c.scale(s, s)
-            rr(c, -330, -70, 660, 140, 30)
-            om(c, KL['papier'])
-            tekst(c, '≈ 40,000 KM', 0, 0, 84, KL['rood'])
-            c.restore()
-            tekst(c, 'REAL SIZE: 40,075 KM', cx, cy + R + 190, 40, OM)
-        afwerking(c, 0.12, 0.35)
-        titel(c, '50 × 800 KM' if u < tf else 'HE WAS ALMOST RIGHT', u - tt if u < tf else u - tf)
-
-    # 11 — trots
-    def s11(self, c, u, d):
-        plak(c, bg('plein', _plein), mix(1.0, 1.1, u / d), 540, 1400)
-        sp = math.sin(u * 10)
-        h = pop(c, 680, 1720, 1.0, ERA, dict(kijk=-1, armen=((0.2, 0.2), (2.8, 0.1)), mond='grijns', ogen=(0, -0.3),
-                                         bob=-abs(math.sin(u * 5)) * 10), u)
-        hx, hy = h[1] if h[1][1] < h[0][1] else h[0]
-        stok(c, hx - 25, hy + 60, 300, 0.12)
-        pop(c, 300, 1740, 0.95, KYRAN, dict(armen=((1.4 + 0.2 * sp, -0.9), (1.4 - 0.2 * sp, -0.9)), mond='open',
-                                            ogen=(1, -0.4), wenk=-0.4), u)
-        afwerking(c)
-        titel(c, 'OVER 2,000 YEARS AGO', u - self.e(11, 'over', 0.25))
-
-    # 12 — GPS
+    # 12 — de aarde in 50 stukken
     def s12(self, c, u, d):
-        tit = self.e(12, 'it', 0.65)
+        tf = self.e(12, '40', 0.25)
+        tr = self.e(12, 'real', 0.51)
+        ruimte(c, u, 6)
+        cx, cy, R = 540, 1060, 380
+        lon0 = 10 + u * 8
+        aarde_bol(c, cx, cy, R, lon0, 15)
+        n = int(50 * sm(u / max(tf, 0.5)))
+        c.save()
+        c.translate(cx, cy)
+        for k in range(n):
+            a0 = -PI / 2 + 2 * PI * k / 50
+            c.arc(0, 0, R + 30, a0 + 0.015, a0 + 2 * PI / 50 - 0.015)
+            c.arc_negative(0, 0, R + 70, a0 + 2 * PI / 50 - 0.015, a0 + 0.015)
+            c.close_path()
+            om(c, KL['rood'] if k == 0 else KL['zon'], 3)
+        c.restore()
+        c.save()
+        c.arc(cx, cy, R, 0, 2 * PI)
+        c.clip()
+        if n:
+            c.move_to(cx, cy)
+            c.arc(cx, cy, R, -PI / 2, -PI / 2 + 2 * PI / 50)
+            c.close_path()
+            c.set_source_rgba(*KL['rood'][:3], 0.45)
+            c.fill()
+        c.restore()
+        km = n * 800
+        rr(c, 190, 1540, 700, 120, 30)
+        om(c, KL['papier'])
+        tekst(c, f'{max(n, 1)} × 800 = {km:,} KM', 540, 1600, 56, OM)
+        if u > tf:
+            label(c, '≈ 40,000 KM', cx, cy, u - tf, 84, KL['papier'], -0.06)
+        if u > tr:
+            label(c, 'REAL: 40,075 KM', cx, 1760, u - tr, 60, KL['zon'], 0.05)
+        afwerking(c, 0.1, 0.4)
+        titel(c, '50 × 800 KM' if u < tr else 'SO. CLOSE.', u - 0.05 if u < tr else u - tr, y=330)
+
+    # 13 — triomf
+    def s13(self, c, u, d):
+        stralen(c, 540, 1100, u, 18, '#f3c56a', '#eaa24c', 0.3)
+        c.move_to(-50, H)
+        c.line_to(-50, 1560)
+        c.curve_to(300, 1500, 780, 1500, W + 50, 1560)
+        c.line_to(W + 50, H)
+        c.close_path()
+        om(c, KL['zand'])
+        sp = math.sin(u * 10)
+        h = pop(c, 680, 1720, 1.05, ERA, dict(kijk=-1, armen=((0.2, 0.2), (2.8, 0.1)), mond='grijns', ogen=(0, -0.3),
+                                              krans=1.0, bob=-abs(math.sin(u * 5)) * 14), u)
+        hx, hy = min(h, key=lambda q: q[1])
+        stok(c, hx - 25, hy + 60, 320, 0.12)
+        pop(c, 300, 1760, 0.95, KYRAN, dict(armen=((2.6 + 0.2 * sp, -0.2), (2.6 - 0.2 * sp, -0.2)), mond='grijns',
+                                            ogen=(1, -0.4), wenk=0.5, bob=-abs(math.sin(u * 5 + 1)) * 14), u)
+        rng = np.random.default_rng(8)                                 # confetti van papyrus
+        for k in range(36):
+            x = rng.uniform(0, W) + math.sin(u * 3 + k) * 30
+            y = (rng.uniform(-400, 0) + u * rng.uniform(400, 700)) % (H + 200) - 100
+            c.save()
+            c.translate(x, y)
+            c.rotate(u * 4 + k)
+            c.rectangle(-14, -8, 28, 16)
+            c.set_source_rgba(*(KL['papier'] if k % 3 else KL['rood'] if k % 2 else KL['blauw']))
+            c.fill()
+            c.restore()
+        afwerking(c)
+        titel(c, 'OVER 2,000 YEARS AGO', u - self.e(13, 'over', 0.25))
+
+    # 14 — "So, uh… we have GPS now."
+    def s14(self, c, u, d):
         plak(c, bg('plein', _plein), 1.12, 540, 1400)
-        pop(c, 330, 1740, 0.95, KYRAN, dict(armen=((0.2, 0.2), (1.6, -0.3)), mond='grijns' if u < tit else 'plat',
-                                            ogen=(1, 0), wenk=0.3 if u > tit else 0), u)
-        # telefoon in de hand
+        pop(c, 330, 1740, 0.95, KYRAN, dict(armen=((0.2, 0.2), (1.6, -0.3)), mond='grijns', ogen=(1, 0), wenk=0.3), u)
         px, py = 520, 1150
         rr(c, px - 55, py - 100, 110, 200, 18)
         om(c, hexc('#2a2a2e'))
         rr(c, px - 44, py - 86, 88, 172, 10)
-        om(c, hexc('#cfe8e0') if u < tit else hexc('#3a3a40'), 3)
-        if u < tit:
-            ell(c, px, py - 10, 16, 16)
-            om(c, KL['rood'], 4)
-        else:
-            tekst(c, 'NO', px, py - 20, 28, (1, 1, 1, 1))
-            tekst(c, 'SIGNAL', px, py + 16, 22, (1, 1, 1, 1))
-        h = pop(c, 810, 1760, 0.95, ERA, dict(kijk=-1, armen=((0.15, 0.2), (0.2, 0.2) if u < tit else (2.7, 0.1)),
-                                          mond='hmm' if u < tit else 'grijns', ogen=(1, 0) if u < tit else (0, -0.3),
-                                          wenk=0.7), u)
-        if u > tit:
-            hx, hy = min(h, key=lambda q: q[1])
-            stok(c, hx + 20, hy + 60, 300, 0.12)
-        if u < tit:
-            ell(c, 900, 900, 50, 50)
-            om(c, KL['papier'], 5)
-            tekst(c, '?', 900, 905, 64, OM)
+        om(c, hexc('#cfe8e0'), 3)
+        ell(c, px, py - 10, 16, 16)
+        om(c, KL['rood'], 4)
+        pop(c, 810, 1760, 0.95, ERA, dict(kijk=-1, armen=((0.15, 0.2), (0.2, 0.2)), mond='hmm', ogen=(-1, 0.2),
+                                          wenk=-0.7), u)
+        label(c, '?', 900, 880, u - 0.6, 64, KL['papier'])
         afwerking(c)
-        titel(c, '"WE HAVE GPS"' if u < tit else 'IT DID NOT GO WELL', u - 0.1 if u < tit else u - tit)
+        ballon(c, 'SO, UH… WE HAVE GPS NOW.', 470, 560, u - 0.02, (-60, 200), 52, 700)
 
-    # 13 — de vraag (sluit visueel aan op shot 1 → loop)
-    def s13(self, c, u, d):
+    # 15 — BONK
+    def s15(self, c, u, d):
+        tw = self.e(15, 'well', 0.5)
+        c.save()
+        schud(c, u - tw, 26, 0.4)
+        plak(c, bg('plein', _plein), 1.12, 540, 1400)
+        raak = u > tw
+        pop(c, 330, 1740, 0.95, KYRAN, dict(armen=((0.4, 0.3), (0.5, 0.3)), mond='oh' if raak else 'plat',
+                                            ogen=(0, -0.8) if raak else (1, 0), knip=0, sterren=u if raak else 0,
+                                            hoofd=0.15 * math.sin(u * 8) if raak else 0), u)
+        zwaai = sm((u - tw + 0.25) / 0.25)
+        h = pop(c, 760, 1760, 0.95, ERA, dict(kijk=-1, armen=((0.15, 0.2), (mix(2.9, 1.9, zwaai), -0.3)),
+                                              mond='grijns', ogen=(1, 0), wenk=0.8), u)
+        hx, hy = min(h, key=lambda q: q[1])
+        stok(c, hx, hy + 40, 330, mix(0.3, -1.0, zwaai), 18)
+        if raak and u - tw < 0.6:
+            label(c, 'BONK!', 330, 820, u - tw, 80, KL['zon'], -0.15)
+        c.restore()
+        afwerking(c)
+        titel(c, 'IT DID NOT GO WELL', u - 0.05)
+
+    # 16 — de vraag; laatste halve seconde loopt terug naar de ruimte (loop naar shot 1)
+    def s16(self, c, u, d):
         c.save()
         camera(c, mix(1.0, 1.12, u / d), 640, 1300)
         plak(c, bg('plein', _plein))
-        c.set_source_rgba(0.95, 0.55, 0.25, 0.25)
+        c.set_source_rgba(0.95, 0.55, 0.25, 0.28)
         c.paint()
         zon(c, 180, 900, 70)
         schaduw_stok(c, 640, 1520, 330, 0.6)
@@ -1127,6 +1651,13 @@ class Shots:
         c.restore()
         afwerking(c, 0.3)
         titel(c, 'COULD YOU HAVE FIGURED IT OUT?', u - 0.1)
+        f = sm((u - (d - 0.6)) / 0.5)
+        if f > 0:
+            c.push_group()
+            ruimte(c, 0)
+            aarde_bol(c, 540, 1000, 430, 5, 18)
+            c.pop_group_to_source()
+            c.paint_with_alpha(f)
 
 
 # ------------------------------------------------------------------ pipeline

@@ -1,88 +1,116 @@
 {
   "titel": "Kyran: He measured the Earth with a stick",
-  "stem": "am_michael",
-  "snelheid": 0.98,
-  "pauze": 0.22,
+  "stem": "bm_fable",
+  "snelheid": 1.06,
+  "pauze": 0.12,
+  "slot": 1.2,
   "muziek": "spanning",
   "ondertitels": "geen",
   "shots": [
     {
-      "tekst": "This man measured the entire Earth... with a stick.",
+      "tekst": "This man measured the entire planet... with nothing but a stick.",
       "sfx": [
         "woosh@0.0",
-        "klap@2.94"
+        "onthulling@0.3",
+        "klap@3.18"
       ]
     },
     {
-      "tekst": "Kyran pressed the button. Again.",
+      "tekst": "Kyran had never pressed the button. Not once. Until today.",
       "sfx": [
         "zoem",
-        "zap@-0.15"
+        "hart"
       ]
     },
     {
-      "tekst": "Egypt, two hundred forty B.C. The Library of Alexandria.",
+      "tekst": "What's the worst that could happen?",
+      "stem": "am_puck",
+      "snelheid": 1.1,
       "sfx": [
-        "wind",
+        "zap@-0.25"
+      ]
+    },
+    {
+      "tekst": "Alexandria. Two hundred forty B.C.",
+      "sfx": [
+        "woosh@0.0",
         "mensen"
       ]
     },
     {
-      "tekst": "The librarian, Eratosthenes, had heard a strange rumor.",
-      "sfx": [
-        "ritsel@0.3"
-      ]
-    },
-    {
-      "tekst": "Far south, in Syene, at noon on the longest day of the year, the sun shines straight down a well. No shadow.",
+      "tekst": "And then the doors opened.",
       "sfx": [
         "wind",
-        "onthulling@6.95"
+        "onthulling@0.2"
       ]
     },
     {
-      "tekst": "But here in Alexandria, on that same day, a stick does cast a shadow.",
+      "tekst": "Eratosthenes. Head of the greatest library on Earth.",
       "sfx": [
+        "klap@0.05",
+        "finale@0.1"
+      ]
+    },
+    {
+      "tekst": "He'd heard a crazy rumor. In Syene, at noon on midsummer, the sun shines straight down a well. No shadow.",
+      "sfx": [
+        "ritsel@0.1",
         "wind",
-        "klik@2.96"
+        "onthulling@5.32"
       ]
     },
     {
-      "tekst": "So the ground must be curved.",
+      "tekst": "But in Alexandria, a stick does cast a shadow.",
       "sfx": [
-        "onthulling@1.17"
+        "klik@1.30"
       ]
     },
     {
-      "tekst": "Kyran measures the shadow. Seven degrees. One fiftieth of a circle.",
+      "tekst": "Wait... so the ground is curved?",
+      "stem": "am_puck",
+      "snelheid": 1.05,
       "sfx": [
-        "klik@1.45",
-        "klik@3.43"
+        "onthulling@1.03"
       ]
     },
     {
-      "tekst": "Then someone has to walk to Syene. About eight hundred kilometers. Counting every step.",
+      "tekst": "Seven degrees. One fiftieth of a circle.",
       "sfx": [
-        "wind",
+        "klik@1.63",
+        "klik@1.63"
+      ]
+    },
+    {
+      "tekst": "Syene was eight hundred kilometers away. Someone counted every single step.",
+      "sfx": [
         "hoeven"
       ]
     },
     {
-      "tekst": "Fifty times that distance... and he gets close to the real size of the planet. About forty thousand kilometers.",
+      "tekst": "Fifty times eight hundred... forty thousand kilometers. The real answer? Forty thousand and seventy-five.",
       "sfx": [
-        "onthulling@3.83"
+        "onthulling@3.19",
+        "klap@3.26"
       ]
     },
     {
       "tekst": "With a stick. Over two thousand years ago.",
       "sfx": [
-        "finale@-0.8"
+        "finale@-0.6"
       ]
     },
     {
-      "tekst": "Kyran tried to explain GPS. It did not go well.",
+      "tekst": "So, uh... we have GPS now.",
+      "stem": "am_puck",
+      "snelheid": 1.05,
       "sfx": [
         "mensen"
+      ]
+    },
+    {
+      "tekst": "It did not go well.",
+      "sfx": [
+        "klap@0.85"
       ]
     },
     {
