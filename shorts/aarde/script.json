@@ -12,7 +12,7 @@
       "sfx": [
         "woosh@0.0",
         "onthulling@0.3",
-        "klap@3.18"
+        "klap@3.16"
       ]
     },
     {
@@ -23,9 +23,7 @@
       ]
     },
     {
-      "tekst": "What's the worst that could happen?",
-      "stem": "am_puck",
-      "snelheid": 1.1,
+      "tekst": "He thought: what's the worst that could happen?",
       "sfx": [
         "zap@-0.25"
       ]
@@ -56,21 +54,19 @@
       "sfx": [
         "ritsel@0.1",
         "wind",
-        "onthulling@5.32"
+        "onthulling@5.31"
       ]
     },
     {
       "tekst": "But in Alexandria, a stick does cast a shadow.",
       "sfx": [
-        "klik@1.30"
+        "klik@1.29"
       ]
     },
     {
-      "tekst": "Wait... so the ground is curved?",
-      "stem": "am_puck",
-      "snelheid": 1.05,
+      "tekst": "So the ground must be curved.",
       "sfx": [
-        "onthulling@1.03"
+        "onthulling@1.18"
       ]
     },
     {
@@ -90,7 +86,7 @@
       "tekst": "Fifty times eight hundred... forty thousand kilometers. The real answer? Forty thousand and seventy-five.",
       "sfx": [
         "onthulling@3.19",
-        "klap@3.26"
+        "klap@3.25"
       ]
     },
     {
@@ -100,9 +96,7 @@
       ]
     },
     {
-      "tekst": "So, uh... we have GPS now.",
-      "stem": "am_puck",
-      "snelheid": 1.05,
+      "tekst": "Kyran tried to explain GPS.",
       "sfx": [
         "mensen"
       ]

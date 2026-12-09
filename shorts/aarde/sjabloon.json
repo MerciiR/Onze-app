@@ -7,21 +7,111 @@
   "muziek": "spanning",
   "ondertitels": "geen",
   "shots": [
-    {"tekst": "This man measured the entire planet... with nothing but a stick.", "sfx": ["woosh@0.0", "onthulling@0.3", "klap@stick"]},
-    {"tekst": "Kyran had never pressed the button. Not once. Until today.", "sfx": ["zoem", "hart"]},
-    {"tekst": "What's the worst that could happen?", "stem": "am_puck", "snelheid": 1.1, "sfx": ["zap@-0.25"]},
-    {"tekst": "Alexandria. Two hundred forty B.C.", "sfx": ["woosh@0.0", "mensen"]},
-    {"tekst": "And then the doors opened.", "sfx": ["wind", "onthulling@0.2"]},
-    {"tekst": "Eratosthenes. Head of the greatest library on Earth.", "sfx": ["klap@0.05", "finale@0.1"]},
-    {"tekst": "He'd heard a crazy rumor. In Syene, at noon on midsummer, the sun shines straight down a well. No shadow.", "sfx": ["ritsel@0.1", "wind", "onthulling@shadow"]},
-    {"tekst": "But in Alexandria, a stick does cast a shadow.", "sfx": ["klik@stick"]},
-    {"tekst": "Wait... so the ground is curved?", "stem": "am_puck", "snelheid": 1.05, "sfx": ["onthulling@curved"]},
-    {"tekst": "Seven degrees. One fiftieth of a circle.", "sfx": ["klik@seven", "klik@fiftieth"]},
-    {"tekst": "Syene was eight hundred kilometers away. Someone counted every single step.", "sfx": ["hoeven"]},
-    {"tekst": "Fifty times eight hundred... forty thousand kilometers. The real answer? Forty thousand and seventy-five.", "sfx": ["onthulling@forty", "klap@real"]},
-    {"tekst": "With a stick. Over two thousand years ago.", "sfx": ["finale@-0.6"]},
-    {"tekst": "So, uh... we have GPS now.", "stem": "am_puck", "snelheid": 1.05, "sfx": ["mensen"]},
-    {"tekst": "It did not go well.", "sfx": ["klap@well"]},
-    {"tekst": "Could you have figured it out?", "sfx": ["zoem"]}
+    {
+      "tekst": "This man measured the entire planet... with nothing but a stick.",
+      "sfx": [
+        "woosh@0.0",
+        "onthulling@0.3",
+        "klap@stick"
+      ]
+    },
+    {
+      "tekst": "Kyran had never pressed the button. Not once. Until today.",
+      "sfx": [
+        "zoem",
+        "hart"
+      ]
+    },
+    {
+      "tekst": "He thought: what's the worst that could happen?",
+      "sfx": [
+        "zap@-0.25"
+      ]
+    },
+    {
+      "tekst": "Alexandria. Two hundred forty B.C.",
+      "sfx": [
+        "woosh@0.0",
+        "mensen"
+      ]
+    },
+    {
+      "tekst": "And then the doors opened.",
+      "sfx": [
+        "wind",
+        "onthulling@0.2"
+      ]
+    },
+    {
+      "tekst": "Eratosthenes. Head of the greatest library on Earth.",
+      "sfx": [
+        "klap@0.05",
+        "finale@0.1"
+      ]
+    },
+    {
+      "tekst": "He'd heard a crazy rumor. In Syene, at noon on midsummer, the sun shines straight down a well. No shadow.",
+      "sfx": [
+        "ritsel@0.1",
+        "wind",
+        "onthulling@shadow"
+      ]
+    },
+    {
+      "tekst": "But in Alexandria, a stick does cast a shadow.",
+      "sfx": [
+        "klik@stick"
+      ]
+    },
+    {
+      "tekst": "So the ground must be curved.",
+      "sfx": [
+        "onthulling@curved"
+      ]
+    },
+    {
+      "tekst": "Seven degrees. One fiftieth of a circle.",
+      "sfx": [
+        "klik@seven",
+        "klik@fiftieth"
+      ]
+    },
+    {
+      "tekst": "Syene was eight hundred kilometers away. Someone counted every single step.",
+      "sfx": [
+        "hoeven"
+      ]
+    },
+    {
+      "tekst": "Fifty times eight hundred... forty thousand kilometers. The real answer? Forty thousand and seventy-five.",
+      "sfx": [
+        "onthulling@forty",
+        "klap@real"
+      ]
+    },
+    {
+      "tekst": "With a stick. Over two thousand years ago.",
+      "sfx": [
+        "finale@-0.6"
+      ]
+    },
+    {
+      "tekst": "Kyran tried to explain GPS.",
+      "sfx": [
+        "mensen"
+      ]
+    },
+    {
+      "tekst": "It did not go well.",
+      "sfx": [
+        "klap@well"
+      ]
+    },
+    {
+      "tekst": "Could you have figured it out?",
+      "sfx": [
+        "zoem"
+      ]
+    }
   ]
 }
