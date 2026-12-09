@@ -1,0 +1,23 @@
+{
+  "titel": "Kyran: He measured the Earth with a stick",
+  "stem": "am_michael",
+  "snelheid": 0.98,
+  "pauze": 0.22,
+  "muziek": "spanning",
+  "ondertitels": "geen",
+  "shots": [
+    {"tekst": "This man measured the entire Earth... with a stick.", "sfx": ["woosh@0.0", "klap@stick"]},
+    {"tekst": "Kyran pressed the button. Again.", "sfx": ["zoem", "zap@-0.15"]},
+    {"tekst": "Egypt, two hundred forty B.C. The Library of Alexandria.", "sfx": ["wind", "mensen"]},
+    {"tekst": "The librarian, Eratosthenes, had heard a strange rumor.", "sfx": ["ritsel@0.3"]},
+    {"tekst": "Far south, in Syene, at noon on the longest day of the year, the sun shines straight down a well. No shadow.", "sfx": ["wind", "onthulling@shadow"]},
+    {"tekst": "But here in Alexandria, on that same day, a stick does cast a shadow.", "sfx": ["wind", "klik@stick"]},
+    {"tekst": "So the ground must be curved.", "sfx": ["onthulling@curved"]},
+    {"tekst": "Kyran measures the shadow. Seven degrees. One fiftieth of a circle.", "sfx": ["klik@seven", "klik@fiftieth"]},
+    {"tekst": "Then someone has to walk to Syene. About eight hundred kilometers. Counting every step.", "sfx": ["wind", "hoeven"]},
+    {"tekst": "Fifty times that distance... and he gets close to the real size of the planet. About forty thousand kilometers.", "sfx": ["onthulling@forty"]},
+    {"tekst": "With a stick. Over two thousand years ago.", "sfx": ["finale@-0.8"]},
+    {"tekst": "Kyran tried to explain GPS. It did not go well.", "sfx": ["mensen"]},
+    {"tekst": "Could you have figured it out?", "sfx": ["zoem"]}
+  ]
+}

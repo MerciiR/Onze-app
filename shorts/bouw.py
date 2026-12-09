@@ -166,6 +166,8 @@ def ondertitels(woorden, pad, groten=(), stijl='woord'):
         m, s = divmod(r, 60)
         return f'{int(h)}:{int(m):02d}:{s:05.2f}'
     regels = []
+    if stijl == 'geen':
+        woorden, groten = [], []
     if stijl == 'pop':
         # groepjes van max 3 woorden, het gesproken woord geel-oranje (zoals virale 3D-Shorts)
         groepen, g = [], []
