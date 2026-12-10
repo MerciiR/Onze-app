@@ -227,6 +227,7 @@ def flits(c, a):
 
 
 # ------------------------------------------------------------------ personages
+JAY = dict(soort='jay', huid=hexc('#b97f55'), shirt=hexc('#2c2c31'), broek=hexc('#34405a'), schoen=hexc('#f4efe2'))
 KYRAN = dict(soort='kyran', huid=KL['huid_k'], shirt=KL['shirt_k'], broek=KL['jeans'], schoen=KL['wit'])
 ERA = dict(soort='era', huid=KL['huid_e'], shirt=KL['chiton'], broek=KL['huid_e'], schoen=KL['hout2'])
 TELLER = dict(soort='teller', huid=KL['huid_b'], shirt=KL['tuniek'], broek=KL['huid_b'], schoen=KL['hout2'])
@@ -257,13 +258,13 @@ def pop(c, x, y, s, st, p=None, t=0.0):
             buis(c, [(side * 38, heup), (side * 38 + 120, heup + 20), (side * 38 + 120, 0)], 46, st['broek'])
             fx, fy = side * 38 + 120, -6
         else:
-            buis(c, [(side * 38, heup), (fx, fy - 10)], 46, st['broek'] if soort == 'kyran' else st['huid'])
+            buis(c, [(side * 38, heup), (fx, fy - 10)], 46, st['broek'] if soort in ('kyran', 'jay') else st['huid'])
         ell(c, fx + 16, fy - 6, 40, 20)
         om(c, st['schoen'])
     # lijf
     c.move_to(-108, -560)
     c.line_to(108, -560)
-    if soort == 'kyran':
+    if soort in ('kyran', 'jay'):
         c.line_to(118, heup - 30)
         c.line_to(-118, heup - 30)
     else:
@@ -272,7 +273,7 @@ def pop(c, x, y, s, st, p=None, t=0.0):
         c.line_to(-140, zoom)
     c.close_path()
     om(c, st['shirt'])
-    if soort == 'kyran':
+    if soort in ('kyran', 'jay'):
         rr(c, -112, heup - 40, 224, 60, 10)
         om(c, st['broek'])
     else:
@@ -295,7 +296,7 @@ def pop(c, x, y, s, st, p=None, t=0.0):
         a2 = a + b
         hx, hy = ex + side * math.sin(a2) * 130, ey + math.cos(a2) * 130
         mouw = st['shirt']
-        if soort == 'kyran':
+        if soort in ('kyran', 'jay'):
             mx, my = sx + side * math.sin(a) * 60, sy + math.cos(a) * 60
             buis(c, [(sx, sy), (ex, ey), (hx, hy)], 40, st['huid'])
             buis(c, [(sx, sy), (mx, my)], 52, mouw)
@@ -304,6 +305,12 @@ def pop(c, x, y, s, st, p=None, t=0.0):
         ell(c, hx, hy, 26, 26)
         om(c, st['huid'])
         handen.append((x + s * kijk * hx, y + s * (hy + bob)))
+    if soort == 'jay':                                               # gouden ketting
+        c.set_source_rgba(*KL['goud'])
+        c.set_line_width(6)
+        c.move_to(-40, -556)
+        c.curve_to(-30, -480, 30, -480, 40, -556)
+        c.stroke()
     # nek + hoofd
     rr(c, -24, -620, 48, 70, 10)
     om(c, st['huid'])
@@ -326,8 +333,34 @@ def _gezicht(c, st, q):
         om(c, KL['grijs'])
     ell(c, 0, 0, 95, 95)
     om(c, st['huid'])
+    if soort == 'jay':                                               # korte, getrimde baard langs de kaak + snor
+        c.move_to(-95, -10)
+        c.curve_to(-94, 70, -50, 116, 0, 117)
+        c.curve_to(50, 116, 94, 70, 95, -10)
+        c.curve_to(84, 30, 66, 60, 40, 76)
+        c.curve_to(22, 86, -22, 86, -40, 76)
+        c.curve_to(-66, 60, -84, 30, -95, -10)
+        c.close_path()
+        om(c, hexc('#2a1f19'), 5)
+        c.move_to(-34, 36)
+        c.curve_to(-16, 28, 16, 28, 34, 36)
+        c.curve_to(16, 33, -16, 33, -34, 36)
+        c.close_path()
+        om(c, hexc('#2a1f19'), 3)
     # haar
-    if soort == 'kyran':
+    if soort == 'jay':
+        c.move_to(-98, -10)
+        c.curve_to(-104, -60, -90, -100, -60, -112)
+        for k in range(7):
+            x0 = -60 + k * 20
+            c.curve_to(x0 + 4, -140 - 8 * (k % 2), x0 + 16, -138, x0 + 20, -118 + 4 * (k % 3))
+        c.curve_to(96, -100, 106, -60, 98, -10)
+        c.curve_to(92, -40, 80, -60, 50, -66)
+        c.curve_to(20, -60, -20, -70, -50, -64)
+        c.curve_to(-80, -60, -92, -40, -98, -10)
+        c.close_path()
+        om(c, hexc('#1c1512'))
+    elif soort == 'kyran':
         c.move_to(-100, 10)
         c.curve_to(-112, -80, -60, -112, 0, -112)
         c.curve_to(60, -112, 112, -80, 100, 10)

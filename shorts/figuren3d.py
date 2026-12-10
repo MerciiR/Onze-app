@@ -25,6 +25,8 @@ SPARTAAN = dict(soort='spartaan', huid=K('#c08458'), haar=K('#3a2518'), baard=K(
 PERS = dict(soort='pers', huid=K('#b98257'), haar=K('#1c1410'), baard=K('#1c1410'), shirt=K('#d7a93c'),
             broek=K('#2f4f8f'), schoen=K('#5a3a22'), iris=K('#1a1410'), lang=True, hs=1.2, doek=K('#efe3c4'),
             gewaad=True)
+JAY = dict(soort='jay', huid=K('#b97f55'), haar=K('#1c1512'), baard=K('#231a15'), shirt=K('#26262b'),
+           broek=K('#2f3a4f'), schoen=K('#f2f2f2'), iris=K('#2a1a10'), lang=True, hs=1.34)
 ATHENER = dict(soort='burger', huid=K('#c99069'), haar=K('#2e2118'), baard=K('#2e2118'), shirt=K('#d9cfb4'),
                broek=K('#d9cfb4'), schoen=K('#7a5235'), iris=K('#2a1a10'), lang=False, hs=1.22, gewaad=True)
 
@@ -273,6 +275,20 @@ def hoofd(sc, Mh, st, q, lod=1, seed=0):
         _kyran_haar(sc, Mh, st, seed)
     elif soort == 'socrates':
         _socrates_haar(sc, Mh, st, seed)
+    elif soort == 'jay':
+        def keep(d):
+            x, y, z = d[:, 0], d[:, 1], d[:, 2]
+            voor = np.clip((z - 0.1) / 0.5, 0, 1)
+            achter = np.clip(-z / 0.6, 0, 1)
+            g = voor * 0.6 + (1 - voor) * (achter * -0.4 + (1 - achter) * 0.05)
+            return y > g
+        sc.add(_haarkap(rx, ry, rz, st['haar'], keep, seed, 1.08, 14, 10, 0.03), Mh)
+        for k, (dx, dz) in enumerate(((-0.05, 0.03), (0.0, 0.05), (0.05, 0.02), (-0.02, -0.04), (0.04, -0.05))):
+            sc.add(bol(0.05, 0.04, 0.05, 7, 4, st['haar'], jit=0.25, seed=seed + 50 + k, vari=0.08),
+                   Mh @ T(dx, 0.115, dz) @ Rz(0.3 * dx * 10))
+        sc.add(bol(0.094, 0.06, 0.072, 9, 5, st['baard'], jit=0.05, seed=seed + 11), Mh @ T(0, -0.1, 0.022))
+        sc.add(bol(0.045, 0.012, 0.02, 6, 3, st['baard'], jit=0.05, seed=seed + 12), Mh @ T(0, -0.048, 0.1))
+        mond_M = mond_M @ T(0, 0, 0.014)
     elif soort == 'pers':
         doek = st['doek']
         sc.add(bol(0.13, 0.12, 0.125, 9, 6, doek, jit=0.04, seed=seed + 9),
