@@ -605,7 +605,7 @@ class Shots:
         A.pop(c, 930, 1880, 0.75, BEWAKER, dict(kijk=-1, armen=((0.2, 0.2), (1.6, -0.1)), mond='grijns', ogen=(-1, 0),
                                                 wenk=0.8), u)
         c.restore()
-        ballon(c, 'WAIT, WHAT?!', 460, 300, u - tit + 0.2, (60, 250), 70, 600, roep=True)
+        ballon(c, 'WAIT, WHAT?!', 330, 230, u - tit + 0.2, (170, 190), 70, 600, roep=True)
 
     # 8 — tot tien uur per dag
     def s8(self, c, u, d):

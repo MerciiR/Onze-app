@@ -5,7 +5,8 @@ import numpy as np
 
 MAP = Path(__file__).parent / 'modellen' / 'kokoro'
 REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX'
-STEMMEN = ['af_heart', 'af_bella', 'bm_george', 'bm_fable', 'am_michael', 'am_fenrir', 'am_puck', 'bf_emma']
+STEMMEN = ['af_heart', 'af_bella', 'bm_george', 'bm_fable', 'am_michael', 'am_fenrir', 'am_puck', 'bf_emma',
+           'am_onyx', 'am_adam', 'am_eric', 'am_liam', 'bm_lewis', 'bm_daniel', 'af_nicole', 'bf_isabella']
 
 _k = None
 
