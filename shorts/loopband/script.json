@@ -1,0 +1,96 @@
+{
+  "titel": "Jay: The treadmill was invented to punish prisoners",
+  "stem": "bm_fable",
+  "snelheid": 1.06,
+  "pauze": 0.12,
+  "slot": 1.2,
+  "muziek": "spanning",
+  "ondertitels": "geen",
+  "shots": [
+    {
+      "tekst": "The treadmill wasn't invented for exercise. It was invented to punish prisoners.",
+      "sfx": [
+        "woosh@0.0",
+        "klap@4.02"
+      ]
+    },
+    {
+      "tekst": "Jay hates the treadmill. Ten minutes in, he calls it torture.",
+      "sfx": [
+        "hart"
+      ]
+    },
+    {
+      "tekst": "Then the belt started going faster... and faster...",
+      "sfx": [
+        "zoem",
+        "zap@-0.3"
+      ]
+    },
+    {
+      "tekst": "England. Eighteen eighteen.",
+      "sfx": [
+        "woosh@0.0",
+        "klap@0.4"
+      ]
+    },
+    {
+      "tekst": "An engineer named William Cubitt had an idea to keep prisoners busy.",
+      "sfx": [
+        "klik@2.28"
+      ]
+    },
+    {
+      "tekst": "A giant wheel with steps. You climb, and climb... and never get anywhere.",
+      "sfx": [
+        "hoeven"
+      ]
+    },
+    {
+      "tekst": "Jay was put on it.",
+      "sfx": [
+        "klap@1.11"
+      ]
+    },
+    {
+      "tekst": "In some prisons, shifts lasted up to ten hours a day.",
+      "sfx": [
+        "hart",
+        "klik@1.88"
+      ]
+    },
+    {
+      "tekst": "Some wheels ground grain. Others powered absolutely nothing.",
+      "sfx": [
+        "wind",
+        "onthulling@2.80"
+      ]
+    },
+    {
+      "tekst": "Britain finally ended it with the Prison Act of eighteen ninety-eight.",
+      "sfx": [
+        "klap@0.83"
+      ]
+    },
+    {
+      "tekst": "Then, in nineteen thirteen, someone patented a treadmill... for training.",
+      "sfx": [
+        "ritsel@0.1",
+        "onthulling@3.38"
+      ]
+    },
+    {
+      "tekst": "And now we pay a gym every month to do the exact same thing.",
+      "sfx": [
+        "mensen",
+        "klap@2.74"
+      ]
+    },
+    {
+      "tekst": "Would you have survived ten hours on the wheel?",
+      "sfx": [
+        "zoem"
+      ]
+    }
+  ]
+}
