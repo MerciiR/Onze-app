@@ -1,105 +1,130 @@
 {
-  "titel": "Napoleon marched into Russia with 422,000 men",
+  "titel": "This line is an army. Watch what happens to it.",
   "stem": "am_adam",
-  "snelheid": 1.04,
-  "pauze": 0.12,
+  "snelheid": 1.06,
+  "pauze": 0.1,
   "slot": 1.4,
   "muziek": "spanning",
   "ondertitels": "geen",
   "shots": [
     {
-      "tekst": "In eighteen twelve, Napoleon marched into Russia with four hundred twenty-two thousand men. Only ten thousand came back.",
+      "tekst": "This line is an army. Its width shows how many men are still alive. Watch what happens to it.",
       "sfx": [
         "hoeven",
-        "klap@5.30"
+        "woosh@4.16"
       ]
     },
     {
-      "tekst": "By then, Napoleon controlled almost all of Europe.",
+      "tekst": "Eighteen twelve. Napoleon ruled almost all of Europe. But Russia kept trading with his worst enemy, Britain.",
       "sfx": [
-        "onthulling"
+        "golven",
+        "klap@5.68"
       ]
     },
     {
-      "tekst": "Only one great power still stood in his way. Russia.",
-      "sfx": [
-        "klap@2.55"
-      ]
-    },
-    {
-      "tekst": "So he gathered the biggest army Europe had ever seen. Four hundred twenty-two thousand men.",
+      "tekst": "So he built the biggest army Europe had ever seen. Soldiers from over twenty nations. Four hundred twenty-two thousand men.",
       "sfx": [
         "mensen",
         "hoeven"
       ]
     },
     {
-      "tekst": "On June twenty-fourth, they crossed the Neman river, into Russia.",
+      "tekst": "On June twenty-fourth, they crossed into Russia. The plan was one big battle, and a short war. They packed food for about three weeks.",
       "sfx": [
         "golven",
-        "hoeven"
+        "hoeven",
+        "klik@5.52"
       ]
     },
     {
-      "tekst": "Napoleon wanted one big battle. But the Russians kept retreating, and burned everything behind them.",
+      "tekst": "But the Russians wouldn't fight. They kept retreating, and burned every farm and village behind them.",
       "sfx": [
         "hoeven",
-        "vuur@4.08"
+        "vuur@2.76"
       ]
     },
     {
-      "tekst": "No food. Brutal heat. Disease. Before one real battle, he had already lost more than half his army.",
+      "tekst": "Soon, the food ran out. Ten thousand horses died. Then typhus spread through the camps.",
       "sfx": [
         "wind",
-        "klik@0.26",
-        "klik@0.98",
-        "klik@1.66"
+        "klap@2.19",
+        "klik@3.43"
       ]
     },
     {
-      "tekst": "At Borodino, the Russians finally fought. Over seventy thousand men fell in a single day.",
-      "sfx": [
-        "salvo@1.87",
-        "klap@3.87"
-      ]
-    },
-    {
-      "tekst": "A week later, he marched into Moscow. But the city was empty. And that night, it started to burn.",
+      "tekst": "Before a single big battle, more than half the army was already gone.",
       "sfx": [
         "wind",
-        "vuur@4.84"
+        "klap@1.99"
       ]
     },
     {
-      "tekst": "He waited five weeks for a surrender that never came. Then, he turned back.",
+      "tekst": "At Borodino, the Russians finally fought. Seventy thousand men fell in one day. Napoleon won. Barely.",
+      "sfx": [
+        "salvo@1.70",
+        "klap@3.34",
+        "klik@5.66"
+      ]
+    },
+    {
+      "tekst": "A week later, he marched into Moscow. It was empty. That night, the city started to burn. The Russians most likely set the fires themselves.",
       "sfx": [
         "wind",
-        "woosh@3.35"
+        "vuur@4.73"
       ]
     },
     {
-      "tekst": "Then winter hit. Early, and brutal. Temperatures fell to minus thirty degrees.",
+      "tekst": "Napoleon wrote to the Tsar again and again, asking for peace. He never got an answer.",
       "sfx": [
-        "storm"
+        "wind",
+        "klik@1.14",
+        "klap@3.72"
       ]
     },
     {
-      "tekst": "At the Berezina river, Russian armies closed in from both sides. Only twenty-eight thousand made it across.",
+      "tekst": "After five weeks, with winter coming, he turned back, down the same road they had already stripped bare.",
+      "sfx": [
+        "wind",
+        "woosh@2.21"
+      ]
+    },
+    {
+      "tekst": "Then the cold hit. Minus thirty degrees. Soldiers froze to death in their sleep.",
+      "sfx": [
+        "storm",
+        "klap@2.90"
+      ]
+    },
+    {
+      "tekst": "At the Berezina river, they were trapped. Engineers stood in freezing water for hours to build two bridges.",
       "sfx": [
         "golven",
-        "salvo@2.88",
-        "klap@4.00"
+        "storm",
+        "hamer@2.32"
       ]
     },
     {
-      "tekst": "In December, barely ten thousand soldiers crossed back over the Neman.",
+      "tekst": "Only twenty-eight thousand made it across.",
+      "sfx": [
+        "klap@0.10"
+      ]
+    },
+    {
+      "tekst": "Then Napoleon did something unbelievable. He left his army behind, and raced back to Paris on a sleigh.",
+      "sfx": [
+        "woosh@1.31",
+        "hoeven@4.01"
+      ]
+    },
+    {
+      "tekst": "In December, barely ten thousand men crossed back over the Neman.",
       "sfx": [
         "wind",
-        "klap@0.89"
+        "klap@0.92"
       ]
     },
     {
-      "tekst": "Napoleon didn't lose to an army. He lost to the road, and the winter. Would you have followed him?",
+      "tekst": "Most of them never died in battle. Hunger, disease and cold did it. Would you have followed him?",
       "sfx": [
         "finale"
       ]
