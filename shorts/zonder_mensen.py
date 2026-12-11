@@ -369,10 +369,6 @@ def grond(sc, st, u):
     kl = np.tile(np.array(mixv(ASFALT, (0.42, 0.42, 0.4), st.vuil * 0.6)), (len(c), 1))
     kl *= (0.96 + 0.06 * rnd)[:, None]
     nat = 0.65 * r + 0.35 * rnd
-    w = nat < st.water * 1.4
-    kl[w] = WATER
-    bl = (rnd > 1 - st.bladeren) & ~w
-    kl[bl] = np.array(BLAD)[np.arange(bl.sum()) % 3] * 0.6 + kl[bl] * 0.4
     g = nat < st.weg_groen * 1.15
     kl[g] = np.array(GRAS)[np.arange(g.sum()) % 3] * (0.92 + 0.12 * rnd[g])[:, None]
     m.kl = kl
@@ -415,8 +411,6 @@ def grond(sc, st, u):
         kl = np.tile(np.array(mixv(STOEP, (0.5, 0.49, 0.46), st.vuil * 0.6)), (len(c), 1)) * (0.95 + 0.07 * rnd)[:, None]
         g = (0.6 * ruis(c[:, 0], c[:, 2], 1.0) + 0.4 * rnd) < st.stoep_groen * 1.1
         kl[g] = np.array(GRAS)[np.arange(g.sum()) % 3]
-        bl = (rnd > 1 - st.bladeren * 1.4) & ~g
-        kl[bl] = np.array(BLAD)[np.arange(bl.sum()) % 3]
         s.kl = kl
         sc.add(s, laag=0.1)
         sc.add(lp.doos(0.3, 0.2, Z0 - Z1, mixv((0.7, 0.69, 0.66), GRAS[0], st.stoep_groen * 0.8), vari=0),
@@ -426,6 +420,120 @@ def grond(sc, st, u):
     for side in (-1, 1):
         kl = mixv(ASFALT, GRAS[1], st.weg_groen)
         sc.add(lp.doos(40, 0.05, KRUIS[0] - KRUIS[1], kl, vari=0.0), lp.T(side * (X_STOEP + 20), 0.0, z), laag=0)
+
+
+def _plassen():
+    rng = np.random.default_rng(21)
+    uit = []
+    for k in range(46):
+        if k < 6:                                                     # rond het metrogat
+            x, z, r0 = rng.uniform(5.0, 7.2), 6 + rng.uniform(-6, 6), rng.uniform(1.6, 3.0)
+        else:
+            x, z, r0 = rng.uniform(-6.5, 6.5), rng.uniform(-200, 32), rng.uniform(1.2, 4.2)
+        rek = rng.uniform(1.0, 2.2)                                   # plassen zijn langgerekt langs de weg
+        fasen = rng.uniform(0, 2 * PI, 3)
+        uit.append((x, z, r0, rek, fasen, rng.uniform(0.4, 1.0)))
+    return uit
+
+
+PLASSEN = _plassen()
+
+
+def _vorm(x, z, r, rek, fasen, n=22, y=0.0):
+    a = np.linspace(0, 2 * PI, n, endpoint=False)
+    rr = r * (1 + 0.22 * np.sin(2 * a + fasen[0]) + 0.12 * np.sin(3 * a + fasen[1]) + 0.07 * np.sin(5 * a + fasen[2]))
+    px = x + np.cos(a) * rr
+    pz = z + np.sin(a) * rr * rek
+    px = np.clip(px, -X_WEG + 0.2, X_WEG - 0.2)
+    v = np.concatenate([[[x, y, z]], np.stack([px, np.full(n, y), pz], 1)])
+    f = np.array([[0, 1 + (i + 1) % n, 1 + i] for i in range(n)])
+    return v, f
+
+
+def plassen(sc, st, u, cam):
+    if st.water <= 0.02:
+        return
+    f_ = cl(st.water / 0.32) ** 0.8
+    n = st.nacht
+    hemel = mixv((0.72, 0.78, 0.84), (0.1, 0.12, 0.2), n)
+    diep = mixv((0.2, 0.27, 0.32), (0.04, 0.05, 0.08), n)
+    nat = mixv((0.2, 0.21, 0.23), (0.06, 0.06, 0.08), n)
+    for (x, z, r0, rek, fasen, gew) in PLASSEN:
+        r = r0 * f_ * (0.55 + 0.45 * gew)
+        if r < 0.25:
+            continue
+        for laag, rr, kl, em, yy in ((0.21, 1.18, nat, 0.0, 0.02), (0.22, 1.0, diep, 0.45, 0.03),
+                                     (0.23, 0.62, mixv(diep, hemel, 0.55), 0.55, 0.035)):
+            v, f = _vorm(x + (0.3 * r if rr < 0.7 else 0), z - (0.4 * r if rr < 0.7 else 0), r * rr, rek, fasen, y=yy)
+            m = lp.Mesh(v, f, np.tile(np.array(kl), (len(f), 1)))
+            sc.add(m, laag=laag, emis=em * (1 - n * 0.8))
+        # rimpelingen: uitdijende ringen
+        for j in range(2):
+            fase = ((u * 0.5 + gew * 3 + j * 0.5) % 1.0)
+            rr = min(r * 0.6, 1.6) * fase
+            if rr < 0.2:
+                continue
+            cx, cz = x + math.cos(gew * 9 + j) * r * 0.3, z + math.sin(gew * 7 + j) * r * 0.3 * rek
+            v, f = _vorm(cx, cz, rr, 1.0, (0, 0, 0), n=18, y=0.04)
+            v2, _ = _vorm(cx, cz, rr - 0.07, 1.0, (0, 0, 0), n=18, y=0.04)
+            ring = []
+            for i in range(18):
+                a, b = 1 + i, 1 + (i + 1) % 18
+                ring.append([v[a], v[b], v2[b], v2[a]])
+            q = quads(ring, mixv(diep, hemel, 0.5 + 0.3 * (1 - fase)))
+            aa, bb, dd = q.v[q.f[:, 0]], q.v[q.f[:, 1]], q.v[q.f[:, 2]]
+            flip = np.cross(bb - aa, dd - aa)[:, 1] < 0
+            q.f[flip] = q.f[flip][:, [0, 2, 1]]
+            sc.add(q, laag=0.24, emis=(1 - fase) * 0.4 * (1 - n))
+
+
+def _bladeren():
+    rng = np.random.default_rng(31)
+    N = 3600
+    uit = np.zeros((N, 8))
+    for k in range(N):
+        t = rng.random()
+        if t < 0.45:                                                  # in de goot langs de stoeprand
+            side = rng.choice([-1, 1])
+            x = side * (X_WEG - abs(rng.normal(0, 0.7)))
+            y = 0.03
+        elif t < 0.7:                                                 # op de stoep
+            x = rng.choice([-1, 1]) * rng.uniform(X_WEG + 0.2, X_STOEP - 0.2)
+            y = 0.23
+        else:
+            x = rng.uniform(-X_WEG, X_WEG)
+            y = 0.03
+        z = 32 - rng.exponential(45)
+        if z < -150:
+            z = rng.uniform(-150, 32)
+        uit[k] = (x, y, z, rng.uniform(0, PI), rng.uniform(0.22, 0.42), rng.integers(0, 6), rng.uniform(0.75, 1.1), 0)
+    return uit
+
+
+BLADEREN = _bladeren()
+BLADKL = [hx('#c4702a'), hx('#a64b22'), hx('#d9a03a'), hx('#8c5a2b'), hx('#b8862e'), hx('#7a3a1e')]
+
+
+def bladerdek(sc, st):
+    n = int(len(BLADEREN) * cl(st.bladeren / 0.2) ** 1.2)
+    if n < 10:
+        return
+    B = BLADEREN[:n]
+    x, y, z, h, s = B[:, 0], B[:, 1], B[:, 2], B[:, 3], B[:, 4]
+    c, sn = np.cos(h), np.sin(h)
+    # ruitvormig blad: punt, zij, punt, zij
+    lx, lz = c * s, sn * s
+    wx, wz = -sn * s * 0.42, c * s * 0.42
+    yy = y + (np.arange(n) % 7) * 0.002
+    P = np.stack([np.stack([x + lx, yy, z + lz], 1), np.stack([x + wx * 0.8 - lx * 0.2, yy, z + wz * 0.8 - lz * 0.2], 1),
+                  np.stack([x - lx * 0.8, yy, z - lz * 0.8], 1), np.stack([x - wx - lx * 0.1, yy, z - wz - lz * 0.1], 1)], 1)
+    kl = np.array(BLADKL)[B[:, 5].astype(int)] * B[:, 6:7]
+    kl = kl * (1 - 0.35 * st.vuil) + np.array((0.3, 0.28, 0.24)) * 0.35 * st.vuil
+    q = quads(P, np.clip(kl, 0, 1))
+    a, b, d = q.v[q.f[:, 0]], q.v[q.f[:, 1]], q.v[q.f[:, 2]]
+    flip = np.cross(b - a, d - a)[:, 1] < 0
+    q.f[flip] = q.f[flip][:, [0, 2, 1]]
+    sc.add(q, laag=0.3)
 
 
 def lantaarns(sc, st, u):
@@ -476,6 +584,8 @@ def metro(sc, st):
 def wereld(st, u, cam):
     sc = lp.Scene()
     grond(sc, st, u)
+    plassen(sc, st, u, cam)
+    bladerdek(sc, st)
     for b in GEBOUWEN:
         if b['z1'] > 60:
             continue
@@ -684,11 +794,21 @@ def bladval(ctx, u):
         ctx.save()
         ctx.translate(x, y)
         ctx.rotate(u * rng.uniform(2, 5) + k)
-        ctx.scale(1, 0.5 + 0.5 * math.sin(u * 6 + k))
-        ctx.arc(0, 0, rng.uniform(7, 15), 0, 2 * PI)
+        ctx.scale(1, 0.15 + 0.85 * abs(math.sin(u * rng.uniform(3, 6) + k)))   # draait om zijn as
+        L = rng.uniform(9, 17)
+        ctx.move_to(-L, 0)
+        ctx.curve_to(-L * 0.4, -L * 0.55, L * 0.4, -L * 0.5, L, 0)
+        ctx.curve_to(L * 0.4, L * 0.5, -L * 0.4, L * 0.55, -L, 0)
+        kl = BLADKL[k % 6]
+        ctx.set_source_rgba(*kl, 0.95)
+        ctx.fill_preserve()
+        ctx.set_source_rgba(*(np.array(kl) * 0.6), 0.9)
+        ctx.set_line_width(1.2)
+        ctx.stroke()
+        ctx.move_to(-L * 1.25, 0)
+        ctx.line_to(L * 0.85, 0)
+        ctx.stroke()
         ctx.restore()
-        ctx.set_source_rgba(*BLAD[k % 3], 0.9)
-        ctx.fill()
 
 
 def regen(ctx, u):
