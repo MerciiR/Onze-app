@@ -1,0 +1,100 @@
+{
+  "titel": "What if every human disappeared tomorrow?",
+  "stem": "bm_fable",
+  "snelheid": 0.98,
+  "pauze": 0.25,
+  "slot": 2.5,
+  "muziek": "stil",
+  "ondertitels": "geen",
+  "shots": [
+    {
+      "tekst": "What if every human on Earth disappeared tomorrow?",
+      "sfx": [
+        "mensen",
+        "woosh@1.60"
+      ]
+    },
+    {
+      "tekst": "At first, almost nothing changes. The cars stay right where they stopped.",
+      "sfx": [
+        "wind"
+      ]
+    },
+    {
+      "tekst": "Within a day or two, the power plants shut down. One by one, the lights go out.",
+      "sfx": [
+        "zoem",
+        "klik@4.16"
+      ]
+    },
+    {
+      "tekst": "Without pumps, the subway tunnels fill with water.",
+      "sfx": [
+        "golven"
+      ]
+    },
+    {
+      "tekst": "After a month, weeds find every crack in the road.",
+      "sfx": [
+        "wind"
+      ]
+    },
+    {
+      "tekst": "After a year, nobody has swept a single leaf.",
+      "sfx": [
+        "wind",
+        "ritsel"
+      ]
+    },
+    {
+      "tekst": "After five years, trees take root in the middle of the avenue.",
+      "sfx": [
+        "jungle"
+      ]
+    },
+    {
+      "tekst": "After twenty years, rain has soaked the walls, and the cars have rusted down to their frames.",
+      "sfx": [
+        "jungle"
+      ]
+    },
+    {
+      "tekst": "After fifty years, the first building falls.",
+      "sfx": [
+        "jungle",
+        "klap@1.94"
+      ]
+    },
+    {
+      "tekst": "After a hundred years, the avenue is a forest.",
+      "sfx": [
+        "jungle"
+      ]
+    },
+    {
+      "tekst": "After three hundred years, the steel has rusted through. The skyline is coming down.",
+      "sfx": [
+        "jungle",
+        "klap@4.13"
+      ]
+    },
+    {
+      "tekst": "After a thousand years, only broken concrete remains, wrapped in roots.",
+      "sfx": [
+        "jungle"
+      ]
+    },
+    {
+      "tekst": "And after ten thousand years, you would never know we were here.",
+      "sfx": [
+        "jungle"
+      ]
+    },
+    {
+      "tekst": "Ten thousand years. One street. No humans.",
+      "sfx": [
+        "wind"
+      ]
+    }
+  ]
+}

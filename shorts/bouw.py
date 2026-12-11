@@ -89,6 +89,32 @@ def zachte_muziek(dur):
     return out.astype(np.float32)
 
 
+def stille_muziek(dur):
+    """Weemoedig, traag pianobed in mineur (voor 'what if'-tijdsprongen)."""
+    t = np.arange(int(dur * SR)) / SR
+    out = np.zeros_like(t)
+    akkoorden = [(110.0, 164.8, 261.6), (87.3, 130.8, 220.0), (130.8, 196.0, 329.6), (98.0, 146.8, 246.9)]
+    lengte = 5.0
+    for k in range(int(dur / lengte) + 1):
+        ak = akkoorden[k % 4]
+        a, b = k * lengte, (k + 1) * lengte + 1.5
+        m = (t >= a) & (t < b)
+        tt = t[m] - a
+        env = np.minimum(tt / 2.0, 1) * np.minimum((b - a - tt) / 1.5, 1)
+        for f in ak:
+            out[m] += np.sin(2 * np.pi * f * tt) * env * 0.035
+    melodie = [440.0, 392.0, 329.6, 349.2, 329.6, 293.7, 261.6, 293.7]
+    for k in range(int(dur / 2.5)):
+        f = melodie[k % len(melodie)]
+        i = int((k * 2.5 + 0.6) * SR)
+        n = int(2.2 * SR)
+        tt = np.arange(n) / SR
+        toon = (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * 2 * f * tt)) * np.exp(-tt * 1.6) * 0.035
+        out[i:i + n] += toon[:max(len(out) - i, 0)]
+    out[:int(2 * SR)] *= np.linspace(0, 1, int(2 * SR))
+    return out.astype(np.float32)
+
+
 def spannende_muziek(dur):
     """Donkere, gespannen drone met een tikkende puls (voor eng/serieus)."""
     t = np.arange(int(dur * SR)) / SR
@@ -259,7 +285,7 @@ def main():
         n = int(totaal * SR)
         stem48 = np.zeros(n, np.float32)
         stem48[:min(n, len(x))] = x[:n]
-        muz = (spannende_muziek if sc.get('muziek') == 'spanning' else zachte_muziek)(totaal)[:n]
+        muz = {'spanning': spannende_muziek, 'stil': stille_muziek}.get(sc.get('muziek'), zachte_muziek)(totaal)[:n]
         from sfx import spoor
         fx = spoor(sc['shots'], grenzen, totaal)[:n] * sc.get('sfx_volume', 1.0)
         env = np.convolve(np.abs(stem48), np.ones(SR // 4) / (SR // 4), 'same')

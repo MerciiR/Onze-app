@@ -291,10 +291,11 @@ class Cam:
 class Scene:
     def __init__(self):
         self.V, self.F, self.K, self.E, self.L = [], [], [], [], []
+        self.B = []              # dieptebias per vlak (meter naar de camera toe)
         self.n = 0
         self.items = []          # ('decal'|'sprite', ...)
 
-    def add(self, m, M=None, emis=0.0, laag=1, kl=None):
+    def add(self, m, M=None, emis=0.0, laag=1, kl=None, bias=0.0):
         v = m.v if M is None else m.v @ M[:3, :3].T + M[:3, 3]
         self.V.append(v)
         self.F.append(m.f + self.n)
@@ -303,6 +304,7 @@ class Scene:
         self.K.append(k)
         self.E.append(np.full(len(m.f), float(emis)))
         self.L.append(np.full(len(m.f), laag))
+        self.B.append(np.full(len(m.f), float(bias)))
 
     def decal(self, M, fn, r=1.0, bias=0.01, dubbel=False, laag=1):
         """fn(ctx) tekent in eenheidscoördinaten (x rechts, y omlaag, straal 1)."""
@@ -342,6 +344,7 @@ class Scene:
             K = np.vstack(self.K)
             E = np.concatenate(self.E)
             LA = np.concatenate(self.L)
+            BI = np.concatenate(self.B) if len(self.B) == len(self.L) else np.zeros(len(LA))
             sx, sy, sz = cam.proj(V)
             A, B, C = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
             n = np.cross(B - A, C - A)
@@ -377,7 +380,7 @@ class Scene:
             P = np.stack([sx, sy], 1)
             tri = P[F[idx]]
             for j in range(len(idx)):
-                items.append((LA[idx[j]], -zc[idx[j]], 0, j))
+                items.append((LA[idx[j]], -(zc[idx[j]] - BI[idx[j]]), 0, j))
         else:
             tri, col = None, None
         for k, it in enumerate(self.items):
