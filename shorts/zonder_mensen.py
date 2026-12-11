@@ -84,6 +84,10 @@ class Toestand:
         self.nacht = nacht
         self.mensen = mensen
         self.val_eerste = None
+        self.val_extra = {}
+        self.rijden = 0.0
+        self.herten = []
+        self.wind = 0.0
         self.stroom = 1.0 - licht_uit if lt < -2.2 else 0.0
         self.weg_groen = ip(lt, [-1.4, -1.0, 0, 0.7, 1.3, 1.7, 2.0, 2.5], [0, 0.06, 0.2, 0.38, 0.62, 0.8, 0.94, 1.0])
         self.stoep_groen = ip(lt, [-1.4, -1.0, 0, 0.7, 1.3, 2.0], [0, 0.12, 0.35, 0.6, 0.85, 1.0])
@@ -174,6 +178,9 @@ def gebouw(sc, b, st, u):
     instort = sm((st.lt - b['val']) / 0.12)
     if b['val'] < 1.6 and st.val_eerste is not None:
         instort = st.val_eerste
+    if b['seed'] in st.val_extra:
+        instort = st.val_extra[b['seed']]
+    b['_inst'] = instort
     zak = instort * (1 - b['rest']) * n * VH                          # het gebouw zakt in elkaar
     over = n
     rng = np.random.default_rng(b['seed'])
@@ -235,9 +242,9 @@ def gebouw(sc, b, st, u):
             else:
                 yb_, yt_ = y0 + 0.9, y0 + 2.7
                 zza, zzb = za - 0.25 * tw, zb + 0.25 * tw
-            if st.stroom > 0 and st.nacht > 0 and r < 0.55:
-                kl = mixv((0.25, 0.22, 0.2), (1.0, 0.82, 0.5), st.stroom)
-                e = st.stroom * 0.9
+            if st.stroom > 0 and st.nacht > 0 and r < 0.55 and r / 0.55 < st.stroom:
+                kl = (1.0, 0.82, 0.5)
+                e = 0.9
             elif r > 1 - st.ramen_kapot:
                 kl, e = (0.06, 0.06, 0.07), 0.0
             else:
@@ -266,7 +273,7 @@ def gebouw(sc, b, st, u):
         sc.add(r, lp.T((xf + xa) / 2, 0, (z0 + z1) / 2))
 
 
-def boom(sc, x, z, s, seed, herfst=0.0):
+def boom(sc, x, z, s, seed, herfst=0.0, tt=0.0, wind=0.0):
     if s <= 0.02:
         return
     rng = np.random.default_rng(seed)
@@ -277,6 +284,9 @@ def boom(sc, x, z, s, seed, herfst=0.0):
     for k in range(3):
         dx, dy, dz = rng.uniform(-1.3, 1.3) * s, (4.5 + rng.uniform(0, 2.5)) * s, rng.uniform(-1.3, 1.3) * s
         r = (2.2 + rng.uniform(0, 1.0)) * s
+        zw = (0.25 + wind) * s * (dy / (5 * s))
+        dx += zw * math.sin(tt * 1.7 + seed * 0.7 + k)
+        dz += zw * 0.5 * math.cos(tt * 1.3 + seed)
         sc.add(lp.bol(r, r * 0.85, r, nu=6, nv=4, jit=0.18, seed=seed * 7 + k, kl=mixv(groen, groen, 0),
                       vari=0.08), lp.T(x + dx, dy, z + dz))
 
@@ -316,6 +326,20 @@ def auto(sc, x, z, kl, st, seed, hoek=0.0):
     for wx in (-1.0, 1.0):
         for wz in (-1.4, 1.4):
             sc.add(lp.cil(banden, banden, 0.3, n=6, kl=(0.12, 0.12, 0.12), seed=1), M @ lp.T(wx, banden, wz) @ lp.Rz(PI / 2) @ lp.T(0, -0.15, 0))
+
+
+def hert(sc, x, z, rich, u):
+    kl, bk = hx('#8a5a34'), hx('#5a3a22')
+    M = lp.T(x, 0, z) @ lp.Ry(rich)
+    stap = u * 9 + x * 3
+    sc.add(lp.doos(0.55, 0.6, 1.5, kl, seed=3), M @ lp.T(0, 1.25 + 0.04 * math.sin(stap * 2), 0))
+    sc.add(lp.doos(0.28, 0.8, 0.3, kl, seed=4), M @ lp.T(0, 1.8, -0.75) @ lp.Rx(-0.35))
+    sc.add(lp.doos(0.3, 0.3, 0.55, kl, seed=5), M @ lp.T(0, 2.2, -1.0))
+    for sx_ in (-0.12, 0.12):
+        sc.add(lp.doos(0.05, 0.5, 0.05, bk, vari=0), M @ lp.T(sx_, 2.55, -0.85) @ lp.Rz(sx_ * 3))
+    for k, (lx, lz) in enumerate(((-0.18, -0.6), (0.18, -0.6), (-0.18, 0.6), (0.18, 0.6))):
+        a = 0.45 * math.sin(stap + (k in (0, 3)) * PI)
+        sc.add(lp.doos(0.1, 1.0, 0.1, bk, vari=0), M @ lp.T(lx, 1.0, lz) @ lp.Rx(a) @ lp.T(0, -0.5, 0))
 
 
 AUTOS = [(-5.5, 12, '#e8b62a', 0.0), (-2.2, -8, '#2f4f8a', 0.0), (2.4, 4, '#e8b62a', 0.0), (5.5, -26, '#b8382e', 0.0),
@@ -459,7 +483,10 @@ def wereld(st, u, cam):
     lantaarns(sc, st, u)
     metro(sc, st)
     for (x, z, kl, hoek) in AUTOS:
+        z = z + st.rijden * (1 if x < 0 else -1) * (1.6 if abs(x) > 4 else 1.0)
         auto(sc, x, z, hx(kl), st, int(abs(z)) + 3, hoek)
+    for (x, z, rich) in st.herten:
+        hert(sc, x, z, rich, u)
     for (x, z, geb, mx, k) in BOMEN:
         groei = (st.lt - geb) / 1.4
         if groei <= 0:
@@ -467,7 +494,7 @@ def wereld(st, u, cam):
         s = mx * mix(0.18, 1.0, sm(groei))
         if abs(x) < X_WEG and st.auto_weg < 0.8 and any(abs(x - ax) < 2.5 and abs(z - az) < 4 for ax, az, _, _ in AUTOS):
             continue
-        boom(sc, x, z, s, k, herfst=st.bladeren * 1.5)
+        boom(sc, x, z, s, k, herfst=st.bladeren * 1.5, tt=u, wind=st.wind)
     if st.mensen > 0:
         for (x, z, k) in MENSEN:
             zz = z + (u * 1.3 if k % 2 else -u * 1.3)
@@ -507,9 +534,33 @@ def lucht(ctx, st, warm=0.0):
     ctx.paint()
 
 
-def camera(totaal_t):
-    dx = math.sin(totaal_t * 0.05) * 0.6
-    return lp.Cam((6.0 + dx, 27.0, 38.0), (-3.5 + dx, 2.0, -70.0), fov=62)
+BASIS = ((6.0, 27.0, 38.0), (-3.5, 2.0, -70.0))
+# per shot: (pos van, doel van, pos naar, doel naar, fov)
+KAM = {
+    1: ((3, 46, 40), (-2, 0, -80), (6, 27, 36), (-3.5, 2, -70), 62),
+    2: ((0.8, 4.5, 30), (0.5, 3, -80), (0.8, 4.0, 14), (0.5, 3.2, -80), 58),
+    3: ((6, 27, 38), (-3.5, 2, -70), (3, 20, 30), (-3.5, 14, -70), 62),
+    4: ((2, 13, 34), (8, 0, 0), (4, 9, 24), (9, 0.3, 2), 60),
+    5: ((-1, 4.0, 26), (-1, 0, -40), (-1, 9, 20), (-1, 3, -70), 60),
+    6: ((-6, 8, 26), (-2, 3, -30), (5, 8, 26), (1, 3, -30), 60),
+    7: ((0, 6, 26), (0, 5, -40), (2, 32, 36), (-2, 2, -75), 62),
+    8: ((6, 14, 30), (-6, 6, -50), (2, 11, 16), (-6, 7, -55), 60),
+    9: ((9, 9, 18), (-22, 26, -34), (7, 8, 12), (-22, 10, -34), 62),
+    10: ((0, 20, 36), (0, 4, -90), (0, 18, 0), (0, 4, -130), 62),
+    11: ((0, 40, 40), (-1, 10, -110), (0, 33, 34), (-1, 6, -110), 62),
+    12: ((0, 50, 38), (0, 0, -120), (0, 32, -25), (0, 0, -190), 62),
+    13: ((2, 9, 14), (-2, 6, -60), (8, 40, 40), (-3.5, 2, -90), 62),
+}
+
+
+def camera(nr, u, d, tt):
+    p0, d0, p1, d1, fov = KAM.get(nr, (BASIS[0], BASIS[1], BASIS[0], BASIS[1], 62))
+    a = u / max(d, 1e-3)
+    a = 0.5 - 0.5 * math.cos(PI * cl(a))                              # ease in-out over het hele shot
+    pos = np.array(mixv(p0, p1, a))
+    doel = np.array(mixv(d0, d1, a))
+    pos += np.array((math.sin(tt * 0.9) * 0.15, math.sin(tt * 1.3 + 1) * 0.1, 0.0))   # 'handheld'
+    return lp.Cam(pos, doel, fov=fov)
 
 
 # ------------------------------------------------------------------ tekst
@@ -582,6 +633,98 @@ STAPPEN = [
 ]
 
 
+def _val11():
+    kand = [b for b in GEBOUWEN if b['val'] >= 2.5 and -150 < b['z0'] < -20 and b['vloeren'] >= 10]
+    kand.sort(key=lambda b: -b['vloeren'])
+    links = [b for b in kand if b['side'] < 0][:1]
+    rechts = [b for b in kand if b['side'] > 0][:1]
+    return [b['seed'] for b in rechts + links]
+
+
+VAL11 = _val11()
+
+
+def herten(nr, u):
+    if nr == 10:
+        z0 = -45
+    elif nr == 12:
+        z0 = -70
+    elif nr == 13:
+        z0 = -32
+    else:
+        return []
+    rng = np.random.default_rng(nr)
+    return [(float(rng.uniform(-5, 5)), z0 + k * 3.2 + rng.uniform(-1, 1) + u * 1.5, 0.0) for k in range(5)]
+
+
+def wolken(ctx, cam, st, tt, fase, warm):
+    hy = cam.proj(cam.pos + np.array([cam.f[0], 0, cam.f[2]]) * 1000)[1]    # horizon op het scherm
+    rng = np.random.default_rng(7)
+    a = 0.55 * (1 - st.nacht * 0.7)
+    kl = mixv((1, 1, 1), (1.0, 0.88, 0.75), warm)
+    for k in range(7):
+        x = (rng.uniform(0, W + 700) + tt * 18 + fase * 900 * rng.uniform(0.6, 1.2)) % (W + 700) - 350
+        y = hy - rng.uniform(120, 700)
+        w = rng.uniform(180, 340)
+        for j in range(5):
+            ctx.save()
+            ctx.translate(x + (j - 2) * w * 0.22, y - math.sin(j * 1.3) * w * 0.08)
+            ctx.scale(1, 0.42)
+            ctx.arc(0, 0, w * (0.28 - abs(j - 2) * 0.04), 0, 2 * PI)
+            ctx.restore()
+            ctx.set_source_rgba(*kl, a * 0.5)
+            ctx.fill()
+
+
+def bladval(ctx, u):
+    rng = np.random.default_rng(6)
+    for k in range(70):
+        x = (rng.uniform(0, W) + math.sin(u * 2 + k) * 60 + u * 80) % W
+        y = (rng.uniform(-200, H) + u * rng.uniform(120, 260)) % (H + 100) - 50
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(u * rng.uniform(2, 5) + k)
+        ctx.scale(1, 0.5 + 0.5 * math.sin(u * 6 + k))
+        ctx.arc(0, 0, rng.uniform(7, 15), 0, 2 * PI)
+        ctx.restore()
+        ctx.set_source_rgba(*BLAD[k % 3], 0.9)
+        ctx.fill()
+
+
+def regen(ctx, u):
+    rng = np.random.default_rng(8)
+    ctx.set_line_width(2)
+    for k in range(260):
+        x = (rng.uniform(0, W + 300) - u * 300) % (W + 300)
+        y = (rng.uniform(0, H) + u * 2200) % (H + 100) - 50
+        L = rng.uniform(30, 70)
+        ctx.move_to(x, y)
+        ctx.line_to(x - L * 0.15, y + L)
+        ctx.set_source_rgba(0.85, 0.9, 1.0, 0.28)
+        ctx.stroke()
+    ctx.set_source_rgba(0.2, 0.25, 0.32, 0.18)
+    ctx.paint()
+
+
+def vogels(ctx, nr, u, d):
+    rng = np.random.default_rng(nr * 3)
+    x0 = -150 + (u / d) * (W + 400) if nr % 2 else W + 150 - (u / d) * (W + 400)
+    rich = 1 if nr % 2 else -1
+    y0 = rng.uniform(300, 560)
+    ctx.set_line_width(4)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for k in range(9):
+        x = x0 - rich * (abs(k - 4) * 55 + rng.uniform(-10, 10))
+        y = y0 + (k - 4) * 22 + math.sin(u * 2 + k) * 8
+        s = rng.uniform(12, 18)
+        fl = math.sin(u * 14 + k * 1.7)
+        ctx.move_to(x - s, y - fl * s * 0.6)
+        ctx.line_to(x, y)
+        ctx.line_to(x + s, y - fl * s * 0.6)
+        ctx.set_source_rgba(0.1, 0.1, 0.12, 0.85)
+        ctx.stroke()
+
+
 class Shots:
     def __init__(self, duren, ev):
         self.d = duren
@@ -628,9 +771,24 @@ class Shots:
             st.val_eerste = sm((u - tval) / 1.1) ** 1.6
         elif nr < 9:
             st.val_eerste = 0.0
+        if nr == 11:
+            td = self.e(11, 'down', 0.75)
+            for k, sd in enumerate(VAL11):
+                st.val_extra[sd] = sm((u - td - k * 0.45) / 1.2) ** 1.6
+        if nr == 1:                                                   # het verkeer rijdt door tot iedereen weg is
+            tv = self.e(1, 'disappeared', 0.55)
+            D, v = 1.2, 9.0
+            st.rijden = -(v * D / 2 + v * max(tv - u, 0)) if u < tv else -v * max(tv + D - u, 0) ** 2 / (2 * D)
+        if nr == 4:
+            st.water = mix(0.1, 0.42, sm(u / (d * 0.8)))
+        if nr in (6, 7, 8):
+            st.wind = 0.35
+        st.herten = herten(nr, u)
         tt = self.start[nr - 1] + u
-        cam = camera(tt)
+        cam = camera(nr, u, d, tt)
         lucht(ctx, st, warm)
+        if 2 <= nr <= 13:
+            wolken(ctx, cam, st, tt, nr + rol, warm)
         sc = wereld(st, tt, cam)
         sc.render(ctx, cam, belichting(st, warm), lijnbreedte=1.0)
         self.overlay(ctx, st, warm)
@@ -639,20 +797,35 @@ class Shots:
             if u > tv:
                 ctx.set_source_rgba(1, 1, 1, cl(1 - (u - tv) / 0.35) * 0.6)
                 ctx.paint()
-        if nr == 9:                                                   # stofwolk bij de eerste instorting
-            v = u - tval - 0.3
-            if 0 < v < 3:
-                for b in GEBOUWEN:
-                    if b['val'] < 1.6:
-                        p = cam.proj(np.array([b['side'] * (X_STOEP + b['diep'] / 2), 8, (b['z0'] + b['z1']) / 2]))
-                        sch = cam.schaal(np.array([b['side'] * 20, 8, (b['z0'] + b['z1']) / 2]))
-                        rng = np.random.default_rng(2)
-                        for k in range(14):
-                            r = (4 + v * 6 + rng.uniform(0, 5)) * sch
-                            ctx.arc(p[0] + rng.uniform(-14, 14) * sch * (1 + v), p[1] - rng.uniform(-2, 10) * sch * v,
-                                    r, 0, 2 * PI)
-                            ctx.set_source_rgba(0.72, 0.7, 0.66, 0.22 * cl(1 - v / 3))
-                            ctx.fill()
+        for b in GEBOUWEN:                                            # stofwolken bij elke instorting
+            ins = b.get('_inst', 0.0)
+            if not 0.01 < ins < 0.999 or b['z1'] > 60:
+                continue
+            v = ins * 3
+            c = np.array([b['side'] * (X_STOEP + b['diep'] / 2), 6, (b['z0'] + b['z1']) / 2])
+            if (c - cam.pos) @ cam.f < 5:
+                continue
+            p = cam.proj(c)
+            sch = cam.schaal(c)
+            rng = np.random.default_rng(b['seed'])
+            for k in range(16):
+                r = (4 + v * 6 + rng.uniform(0, 5)) * sch
+                ctx.arc(p[0] + rng.uniform(-14, 14) * sch * (1 + v), p[1] - rng.uniform(-2, 10) * sch * v, r, 0, 2 * PI)
+                ctx.set_source_rgba(0.72, 0.7, 0.66, 0.24 * cl(1.3 - ins))
+                ctx.fill()
+        if nr == 6:
+            bladval(ctx, u)
+        if nr == 8:
+            regen(ctx, u)
+        if 7 <= nr <= 13:
+            vogels(ctx, nr, u, d)
+        if 4 <= nr <= 12 and rol < 1:                                 # tijdlapse: dag/nacht flikkert voorbij
+            fl = 0.5 - 0.5 * math.cos(u * 2 * PI * (2.5 + nr * 0.4))
+            ctx.set_source_rgba(0.03, 0.04, 0.1, 0.32 * fl * (1 - rol) * cl(u / 0.15))
+            ctx.paint()
+        if nr >= 2 and u < 0.15:
+            ctx.set_source_rgba(1, 1, 1, 0.22 * (1 - u / 0.15))
+            ctx.paint()
         self.teksten(ctx, nr, u, d, T, eenheid, onder, st)
         return s
 
@@ -678,7 +851,10 @@ class Shots:
             return
         a = cl(u / 0.25)
         tekst(ctx, 'NO HUMANS', 80, 840, 24, a, sp=6)
-        tekst(ctx, tijdlabel(T, eenheid), 78, 948, 108, a)
+        tr = min(1.6, d * 0.45)
+        k = u - tr
+        pf = 1 + (0.16 * (1 - k / 0.4) if 0 < k < 0.4 else 0)
+        tekst(ctx, tijdlabel(T, eenheid), 78, 948, 108 * pf, a)
         tekst(ctx, f'NATURE HAS RECLAIMED {st.natuur:.0f}%', 82, 998, 22, a * 0.9, sp=4)
         if onder:
             ta = self.e(nr, onder.split()[0].lower().strip(','), 0.15)
