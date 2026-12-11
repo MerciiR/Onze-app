@@ -1,0 +1,108 @@
+{
+  "titel": "Napoleon marched into Russia with 422,000 men",
+  "stem": "am_adam",
+  "snelheid": 1.04,
+  "pauze": 0.12,
+  "slot": 1.4,
+  "muziek": "spanning",
+  "ondertitels": "geen",
+  "shots": [
+    {
+      "tekst": "In eighteen twelve, Napoleon marched into Russia with four hundred twenty-two thousand men. Only ten thousand came back.",
+      "sfx": [
+        "hoeven",
+        "klap@5.30"
+      ]
+    },
+    {
+      "tekst": "By then, Napoleon controlled almost all of Europe.",
+      "sfx": [
+        "onthulling"
+      ]
+    },
+    {
+      "tekst": "Only one great power still stood in his way. Russia.",
+      "sfx": [
+        "klap@2.55"
+      ]
+    },
+    {
+      "tekst": "So he gathered the biggest army Europe had ever seen. Four hundred twenty-two thousand men.",
+      "sfx": [
+        "mensen",
+        "hoeven"
+      ]
+    },
+    {
+      "tekst": "On June twenty-fourth, they crossed the Neman river, into Russia.",
+      "sfx": [
+        "golven",
+        "hoeven"
+      ]
+    },
+    {
+      "tekst": "Napoleon wanted one big battle. But the Russians kept retreating, and burned everything behind them.",
+      "sfx": [
+        "hoeven",
+        "vuur@4.08"
+      ]
+    },
+    {
+      "tekst": "No food. Brutal heat. Disease. Before one real battle, he had already lost more than half his army.",
+      "sfx": [
+        "wind",
+        "klik@0.26",
+        "klik@0.98",
+        "klik@1.66"
+      ]
+    },
+    {
+      "tekst": "At Borodino, the Russians finally fought. Over seventy thousand men fell in a single day.",
+      "sfx": [
+        "salvo@1.87",
+        "klap@3.87"
+      ]
+    },
+    {
+      "tekst": "A week later, he marched into Moscow. But the city was empty. And that night, it started to burn.",
+      "sfx": [
+        "wind",
+        "vuur@4.84"
+      ]
+    },
+    {
+      "tekst": "He waited five weeks for a surrender that never came. Then, he turned back.",
+      "sfx": [
+        "wind",
+        "woosh@3.35"
+      ]
+    },
+    {
+      "tekst": "Then winter hit. Early, and brutal. Temperatures fell to minus thirty degrees.",
+      "sfx": [
+        "storm"
+      ]
+    },
+    {
+      "tekst": "At the Berezina river, Russian armies closed in from both sides. Only twenty-eight thousand made it across.",
+      "sfx": [
+        "golven",
+        "salvo@2.88",
+        "klap@4.00"
+      ]
+    },
+    {
+      "tekst": "In December, barely ten thousand soldiers crossed back over the Neman.",
+      "sfx": [
+        "wind",
+        "klap@0.89"
+      ]
+    },
+    {
+      "tekst": "Napoleon didn't lose to an army. He lost to the road, and the winter. Would you have followed him?",
+      "sfx": [
+        "finale"
+      ]
+    }
+  ]
+}

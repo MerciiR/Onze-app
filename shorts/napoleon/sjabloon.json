@@ -1,0 +1,25 @@
+{
+  "titel": "Napoleon marched into Russia with 422,000 men",
+  "stem": "am_adam",
+  "snelheid": 1.04,
+  "pauze": 0.12,
+  "slot": 1.4,
+  "muziek": "spanning",
+  "ondertitels": "geen",
+  "shots": [
+    {"tekst": "In eighteen twelve, Napoleon marched into Russia with four hundred twenty-two thousand men. Only ten thousand came back.", "sfx": ["hoeven", "klap@only"]},
+    {"tekst": "By then, Napoleon controlled almost all of Europe.", "sfx": ["onthulling"]},
+    {"tekst": "Only one great power still stood in his way. Russia.", "sfx": ["klap@russia"]},
+    {"tekst": "So he gathered the biggest army Europe had ever seen. Four hundred twenty-two thousand men.", "sfx": ["mensen", "hoeven"]},
+    {"tekst": "On June twenty-fourth, they crossed the Neman river, into Russia.", "sfx": ["golven", "hoeven"]},
+    {"tekst": "Napoleon wanted one big battle. But the Russians kept retreating, and burned everything behind them.", "sfx": ["hoeven", "vuur@burned"]},
+    {"tekst": "No food. Brutal heat. Disease. Before one real battle, he had already lost more than half his army.", "sfx": ["wind", "klik@food", "klik@heat", "klik@disease"]},
+    {"tekst": "At Borodino, the Russians finally fought. Over seventy thousand men fell in a single day.", "sfx": ["salvo@fought", "klap@fell"]},
+    {"tekst": "A week later, he marched into Moscow. But the city was empty. And that night, it started to burn.", "sfx": ["wind", "vuur@burn"]},
+    {"tekst": "He waited five weeks for a surrender that never came. Then, he turned back.", "sfx": ["wind", "woosh@turned"]},
+    {"tekst": "Then winter hit. Early, and brutal. Temperatures fell to minus thirty degrees.", "sfx": ["storm"]},
+    {"tekst": "At the Berezina river, Russian armies closed in from both sides. Only twenty-eight thousand made it across.", "sfx": ["golven", "salvo@both", "klap@only"]},
+    {"tekst": "In December, barely ten thousand soldiers crossed back over the Neman.", "sfx": ["wind", "klap@barely"]},
+    {"tekst": "Napoleon didn't lose to an army. He lost to the road, and the winter. Would you have followed him?", "sfx": ["finale"]}
+  ]
+}

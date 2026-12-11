@@ -264,6 +264,25 @@ def vlag(c, x, y, t, soort, s=1.0, u=0.0):
         xx = gw * k / n
         c.line_to(xx, gh + math.sin(u * 5 - k * 0.6) * 6 * k / n)
     c.close_path()
+    if soort in ('frankrijk', 'rusland'):                         # driekleur, geknipt in de wapperende vorm
+        c.save()
+        c.clip_preserve()
+        kls = ([hexc('#2f4c96'), hexc('#f4efe2'), hexc('#c0392b')] if soort == 'frankrijk'
+               else [hexc('#f4efe2'), hexc('#2f5ca8'), hexc('#c0392b')])
+        for i, k in enumerate(kls):
+            if soort == 'frankrijk':
+                c.rectangle(i * gw / 3, -20, gw / 3 + 1, gh + 40)
+            else:
+                c.rectangle(-5, -10 + i * (gh + 20) / 3, gw + 10, (gh + 20) / 3 + 1)
+            c.set_source_rgba(*k)
+            c.fill()
+        c.restore()
+        c.set_source_rgba(*A.OM)
+        c.set_line_width(6)
+        c.stroke()
+        c.restore()
+        c.restore()
+        return
     kl = {'rome': hexc('#b8382e'), 'carthago': hexc('#6a3d8a'), 'leger': hexc('#2f4c86'),
           'emoe': hexc('#7a8f4a')}[soort]
     om(c, kl, 6)
