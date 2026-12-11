@@ -257,13 +257,40 @@ def storm(d):
     return _fade((x / (np.abs(x).max() + 1e-9) * (0.15 + 0.2 * mod)).astype(np.float32), 0.8, 0.8)
 
 
+def hamer(d):
+    """Timmerwerf: houten klopjes op een onregelmatig ritme."""
+    out = np.zeros(int(d * SR), np.float32)
+    rng = np.random.default_rng(5)
+    t = 0.05
+    while t < d - 0.2:
+        i = int(t * SR)
+        k = _t(0.12)
+        tik = (_bp(_ruis(0.12), 300, 1800) * np.exp(-k * 45) + np.sin(2 * np.pi * rng.uniform(180, 260) * k) * np.exp(-k * 35)) * 0.35
+        out[i:i + len(tik)] += tik[:len(out) - i]
+        t += rng.uniform(0.18, 0.42)
+    return out
+
+
+def salvo(d=1.2):
+    """Mitrailleur-salvo (kort ratelen)."""
+    out = np.zeros(int(d * SR), np.float32)
+    t = 0.0
+    while t < d - 0.1:
+        i = int(t * SR)
+        k = _t(0.09)
+        knal = (_lp(_ruis(0.09), 0.3) * np.exp(-k * 70) + np.sin(2 * np.pi * 70 * k) * np.exp(-k * 40) * 0.8) * 0.55
+        out[i:i + len(knal)] += knal[:len(out) - i]
+        t += 0.085
+    return _fade(out, 0.0, 0.15)
+
+
 # effecten die de hele shot duren vs. korte accenten aan het begin
 DOORLOPEND = {'wind': wind, 'jungle': jungle, 'hart': hart, 'hart_stop': hart_stop, 'adem': adem,
               'zoem': zoem, 'heli': heli, 'hoeven': hoeven, 'mensen': mensen,
-              'golven': golven, 'vuur': vuur, 'lava': lava, 'storm': storm}
+              'golven': golven, 'vuur': vuur, 'lava': lava, 'storm': storm, 'hamer': hamer}
 ACCENT = {'ritsel': (ritsel, 0.6), 'sis': (sis, 0.2), 'woosh': (woosh, 0.1), 'klap': (klap, 0.55),
           'onthulling': (onthulling, -1.6), 'finale': (finale, -0.4), 'fluit': (fluit, 0.3),
-          'zap': (zap, 0.0), 'klik': (klik, 0.0), 'brul': (brul, 0.0)}
+          'zap': (zap, 0.0), 'klik': (klik, 0.0), 'brul': (brul, 0.0), 'salvo': (salvo, 0.0)}
 
 
 def spoor(shots, grenzen, totaal):

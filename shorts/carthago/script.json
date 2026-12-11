@@ -1,0 +1,101 @@
+{
+  "titel": "Rome had no navy, so they copied a shipwreck",
+  "stem": "am_adam",
+  "snelheid": 1.04,
+  "pauze": 0.12,
+  "slot": 1.2,
+  "muziek": "spanning",
+  "ondertitels": "geen",
+  "shots": [
+    {
+      "tekst": "Rome had no navy. So they copied a shipwreck.",
+      "sfx": [
+        "woosh@0.0",
+        "klap@2.34"
+      ]
+    },
+    {
+      "tekst": "Two hundred sixty-four BC. Rome ruled the land. Carthage ruled the sea.",
+      "sfx": [
+        "golven"
+      ]
+    },
+    {
+      "tekst": "Then both wanted the same island. Sicily.",
+      "sfx": [
+        "klap@1.97"
+      ]
+    },
+    {
+      "tekst": "Carthage had a huge war fleet. Rome had almost nothing.",
+      "sfx": [
+        "golven"
+      ]
+    },
+    {
+      "tekst": "Then a Carthaginian warship ran aground. The Romans took it apart, plank by plank.",
+      "sfx": [
+        "klap@1.68",
+        "hamer@4.04"
+      ]
+    },
+    {
+      "tekst": "And copied it. About a hundred warships, in just sixty days.",
+      "sfx": [
+        "hamer"
+      ]
+    },
+    {
+      "tekst": "There was no time to train at sea. So the rowers practiced on benches, on dry land.",
+      "sfx": [
+        "mensen"
+      ]
+    },
+    {
+      "tekst": "Their first battle? Seventeen ships, captured. Their commander even got the nickname Asina. Donkey.",
+      "sfx": [
+        "klap@1.86",
+        "klik@3.66"
+      ]
+    },
+    {
+      "tekst": "So Rome invented a cheat code. The corvus. A giant bridge with a spike.",
+      "sfx": [
+        "onthulling"
+      ]
+    },
+    {
+      "tekst": "Ram an enemy ship, drop the bridge, and charge across. A sea battle turned into a land battle.",
+      "sfx": [
+        "golven",
+        "klap@1.23",
+        "mensen@2.01"
+      ]
+    },
+    {
+      "tekst": "Mylae, two hundred sixty BC. Carthage lost around fifty ships.",
+      "sfx": [
+        "golven",
+        "klap@2.61"
+      ]
+    },
+    {
+      "tekst": "But the bridges made the ships top heavy. In one storm, Rome lost around two hundred eighty ships.",
+      "sfx": [
+        "storm@2.76"
+      ]
+    },
+    {
+      "tekst": "So Rome ditched the bridge, kept building, and won the war in two hundred forty-one BC.",
+      "sfx": [
+        "finale"
+      ]
+    },
+    {
+      "tekst": "All from one shipwreck. Could you have built a navy from one broken ship?",
+      "sfx": [
+        "golven"
+      ]
+    }
+  ]
+}

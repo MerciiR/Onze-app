@@ -1,0 +1,24 @@
+{
+  "titel": "The Great Emu War: Australia vs birds",
+  "stem": "am_adam",
+  "snelheid": 1.04,
+  "pauze": 0.12,
+  "slot": 1.2,
+  "muziek": "spanning",
+  "ondertitels": "geen",
+  "shots": [
+    {"tekst": "In nineteen thirty-two, Australia went to war against birds. And lost.", "sfx": ["salvo@0.2", "klap@lost"]},
+    {"tekst": "After World War One, thousands of soldiers were given farmland in Western Australia, to grow wheat.", "sfx": ["wind"]},
+    {"tekst": "Then, around twenty thousand emus showed up.", "sfx": ["hoeven"]},
+    {"tekst": "They ate the crops, and smashed the fences.", "sfx": ["ritsel", "klap@fences"]},
+    {"tekst": "So the farmers called the army. The army sent one major, two soldiers, two machine guns, and ten thousand bullets.", "sfx": ["klik@major", "klik@soldiers", "klik@guns", "klap@bullets"]},
+    {"tekst": "November second, nineteen thirty-two. The first battle. The emus simply split up and ran.", "sfx": ["salvo@first", "hoeven@split"]},
+    {"tekst": "Two days later, they ambushed a thousand emus at a dam. After a dozen shots, the gun jammed.", "sfx": ["salvo@after", "klik@jammed"]},
+    {"tekst": "So they mounted a gun on a truck. But the emus were faster, and the ride was too bumpy to aim.", "sfx": ["hoeven", "salvo@bumpy"]},
+    {"tekst": "After six days, they had fired two and a half thousand bullets. And the emus were still winning.", "sfx": ["wind"]},
+    {"tekst": "The major said the birds could face machine guns, with the invulnerability of tanks.", "sfx": ["zap@tanks"]},
+    {"tekst": "They tried again. This time, the major claimed nine hundred eighty-six emus, using nine thousand eight hundred sixty bullets. Ten bullets per emu.", "sfx": ["klik@ten"]},
+    {"tekst": "In the end, the army gave up. Farmers went back to fences and bounties. The emus won.", "sfx": ["finale"]},
+    {"tekst": "Would you have bet on the birds?", "sfx": ["wind"]}
+  ]
+}
